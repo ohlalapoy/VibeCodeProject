@@ -4,7 +4,8 @@
 
 **365 days of intentional growth.**
 
-**This project created from my personal use, as I pay for subscription and new template for Habit tracker every year so I created this application for personal use and to reduce my own expense from buysing new templates and yaerly subscriptions** 
+This project created from my personal use, as I pay for subscription and new template for Habit tracker every year so I created this application for personal use and to reduce my own expense from buysing new templates and yaerly subscriptions
+
 A pastel, bilingual personal productivity web app designed to turn annual resolutions into small, achievable daily actions.
 
 `React` · `Vite` · `Tailwind CSS` · `Recharts` · `IndexedDB` · `Vibe Coding`
