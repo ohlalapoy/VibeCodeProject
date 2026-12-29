@@ -36,9 +36,9 @@ for (const date of days) {
     assert.equal(tasks.filter((t) => t.cat === cat).length, 1);
 }
 assert.notEqual(dailyTask(0, 0).title, dailyTask(1, 0).title);
-assert.match(dailyTask(0, 1).prefix, /Security/);
-assert.match(dailyTask(160, 1).prefix, /CISSP/);
-assert.match(dailyTask(320, 1).prefix, /OSCP/);
+assert.match(dailyTask(0, 1).prefix, /Plan/);
+assert.match(dailyTask(160, 1).prefix, /Build/);
+assert.match(dailyTask(320, 1).prefix, /Share/);
 let previous = {
   ...initial(),
   prefs: { title: "Mine", dailyPlan7: true },
