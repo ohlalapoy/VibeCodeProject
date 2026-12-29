@@ -255,3 +255,20 @@ for(const theme of [...themes,{id:"custom",color:"#000000"},{id:"custom",color:"
   assert.notEqual(themeTokens(theme,false)["--bg"],themeTokens(theme,true)["--bg"]);
 }
 console.log("Theme presets, custom colour, persistence and dark/light tokens passed");
+
+// Local banner preference: built-in options, custom upload constraints and dimensions.
+const {bannerPresets,defaultBanner,normalizeBanner,imageSize,validateBannerFile,MAX_STORED_BYTES,MAX_UPLOAD_BYTES}=await import("./banner.js");
+assert.ok(bannerPresets.length>=5);
+assert.deepEqual(normalizeBanner({id:"unknown"}),defaultBanner);
+assert.equal(normalizeBanner({id:"coast",position:"bottom"}).position,"bottom");
+assert.equal(normalizeBanner({id:"custom",image:null}).id,"morning");
+const bannerBlob=new Blob(["demo"],{type:"image/webp"});
+assert.equal(normalizeBanner({id:"custom",image:bannerBlob,imageName:"banner.webp"}).image,bannerBlob);
+assert.equal(normalizeBanner({id:"custom",image:new Blob([new Uint8Array(MAX_STORED_BYTES+1)],{type:"image/webp"})}).id,"morning");
+assert.deepEqual(imageSize(3600,1200),{width:1800,height:600});
+assert.deepEqual(imageSize(1200,3000),{width:400,height:1000});
+assert.deepEqual(imageSize(200,100),{width:200,height:100});
+assert.throws(()=>validateBannerFile({type:"image/svg+xml",size:12}));
+assert.throws(()=>validateBannerFile({type:"image/png",size:MAX_UPLOAD_BYTES+1}));
+assert.doesNotThrow(()=>validateBannerFile({type:"image/jpeg",size:1000}));
+console.log("Banner options, local image validation, size limits and resizing checks passed");

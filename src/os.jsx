@@ -1,3 +1,4 @@
+import { bannerPresets, defaultBanner, normalizeBanner, optimizeBanner, bannerSizeLabel, BANNER_STORAGE_KEY } from "./banner.js";
 import { themes, defaultTheme, loadTheme, storeTheme, themeTokens } from "./theme.js";
 import { activeGoals, goalActive, goalName, visibleTasks, visibleMilestones, visibleRecords, visibleHabits, habitCat, weightedProgress, createGoal, archiveGoal, moveGoal, deleteGoal, goalTypes } from "./goals.js";
 import React, { useState, useEffect } from "react";
@@ -191,7 +192,8 @@ let s,
   home = index(),
   en = false,
   dark = false,
-  appearance = {...defaultTheme};
+  appearance = {...defaultTheme},
+  banner = {...defaultBanner}, bannerUrl = "", bannerSaving = false, bannerError = "";
 let db = () => "life-os-site-demo-2027-v1";
 try {
   en = localStorage.getItem("life-os-site-demo-language") !== "th";
@@ -1057,6 +1059,41 @@ function NextEvents({ j }) {
     </button>
   ));
 }
+const presetImage = src => src ? import.meta.env.BASE_URL+src : "";
+function selectedBannerImage(){
+  return banner.id==="custom"?bannerUrl:presetImage(bannerPresets.find(p=>p.id===banner.id)?.src);
+}
+function setBannerMemory(next){
+  const old=bannerUrl, oldImage=banner.image;
+  banner=normalizeBanner(next);
+  if(oldImage!==banner.image){
+    bannerUrl=banner.image?URL.createObjectURL(banner.image):"";
+    if(old)URL.revokeObjectURL(old);
+  }else if(banner.image&&!bannerUrl)bannerUrl=URL.createObjectURL(banner.image);
+}
+async function persistBanner(value){
+  if(bannerSaving)return;
+  bannerSaving=true;bannerError="";refresh();
+  try{const next=normalizeBanner(value);await set(BANNER_STORAGE_KEY,next);setBannerMemory(next);}
+  catch{bannerError=L("ไม่สามารถบันทึกรูปในเบราว์เซอร์ได้ โปรดตรวจสอบพื้นที่จัดเก็บ|Could not save the banner. Check your browser storage.");}
+  finally{bannerSaving=false;refresh();}
+}
+async function uploadBanner(event){
+  const file=event.target.files?.[0];event.target.value="";
+  if(!file||bannerSaving)return;
+  bannerSaving=true;bannerError="";refresh();
+  try{
+    const image=await optimizeBanner(file);
+    const next=normalizeBanner({...banner,id:"custom",image,imageName:file.name,position:"center"});
+    await set(BANNER_STORAGE_KEY,next);setBannerMemory(next);
+  }catch(e){
+    bannerError=e.message==="type"?L("รองรับ JPG, PNG และ WebP เท่านั้น|Choose a JPG, PNG or WebP image."):e.message==="size"?L("รูปต้องไม่เกิน 10 MB หรือไม่สามารถลดขนาดได้|Choose an image under 10 MB that can be optimized."):L("ไม่สามารถเปิดหรือบันทึกรูปนี้ได้|Could not read or save this image. Please check browser storage.");
+  }finally{bannerSaving=false;refresh();}
+}
+function jumpToBannerSettings(){
+  go(14);
+  requestAnimationFrame(()=>document.getElementById("banner-settings")?.scrollIntoView({behavior:"smooth",block:"start"}));
+}
 function Dashboard() {
   let today = todayTasks(),
     primary =
@@ -1079,7 +1116,8 @@ function Dashboard() {
     .sort((a, b) => a.due.localeCompare(b.due));
   return (
     <>
-      <div className="hero">
+      <div className="hero" data-banner={banner.id} style={{backgroundImage:selectedBannerImage()?'url("'+selectedBannerImage()+'")':"none",backgroundPosition:"center "+banner.position}}>
+        <button className="banner-edit" onClick={jumpToBannerSettings} title={L("เปลี่ยนรูปแบนเนอร์|Change banner image")} aria-label={L("เปลี่ยนรูปแบนเนอร์|Change banner image")}><Pencil/></button>
         <div className="heroText">
           <div className="eyebrow">
             <Sun />
@@ -2291,10 +2329,38 @@ function setDarkMode(value){
   try{localStorage.setItem("life-os-site-demo-dark",dark?"1":"0")}catch{}
   refresh();
 }
+function BannerSettings(){
+  const image=selectedBannerImage();
+  return <div id="banner-settings">
+    <Box title="ภาพแบนเนอร์|Dashboard banner" right={<button className="soft" disabled={bannerSaving} onClick={()=>persistBanner({...banner,id:"morning",position:"center"})}>{L("คืนค่ารูปเริ่มต้น|Reset banner")}</button>}>
+      <div className="banner-preview" data-banner={banner.id} style={{backgroundImage:image?'url("'+image+'")':"none",backgroundPosition:"center "+banner.position}}>
+        <div><small>{L("ตัวอย่าง|Preview")}</small><h3>Hello, 2027</h3><span>{L("ภาพแบนเนอร์ของคุณ|Your dashboard banner")}</span></div>
+      </div>
+      <div className="banner-grid" role="group" aria-label={L("เลือกภาพแบนเนอร์|Choose banner image")}>
+        {bannerPresets.map(p=><button type="button" key={p.id} disabled={bannerSaving} className={"banner-option "+(banner.id===p.id?"selected":"")} aria-pressed={banner.id===p.id} onClick={()=>persistBanner({...banner,id:p.id,position:"center"})}>
+          <div className="banner-thumb" style={{backgroundImage:p.src?'url("'+presetImage(p.src)+'")':"none"}}/>
+          <span>{L(p.name)}{banner.id===p.id&&<Check/>}</span>
+        </button>)}
+        {banner.image&&<button type="button" disabled={bannerSaving} className={"banner-option "+(banner.id==="custom"?"selected":"")} aria-pressed={banner.id==="custom"} onClick={()=>persistBanner({...banner,id:"custom"})}>
+          <div className="banner-thumb" style={{backgroundImage:'url("'+bannerUrl+'")'}}/><span>{L("รูปของฉัน|My image")}{banner.id==="custom"&&<Check/>}</span>
+        </button>}
+      </div>
+      <div className="banner-upload-row">
+        <div className="grow"><h3>{L("ใช้รูปของคุณเอง|Upload your own")}</h3><small>{L("JPG, PNG, WebP สูงสุด 10 MB · ปรับขนาดอัตโนมัติ · เก็บในเบราว์เซอร์เท่านั้น|JPG, PNG, WebP up to 10 MB · Automatically optimized · Stored only in this browser")}</small></div>
+        <label className={"primary banner-upload "+(bannerSaving?"disabled":"")}><Plus/>{bannerSaving?L("กำลังบันทึก…|Saving…"):L("อัปโหลดรูป|Upload image")}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={bannerSaving} onChange={uploadBanner}/></label>
+      </div>
+      {banner.image&&<div className="line wrap"><small>{L("รูปที่เก็บไว้|Saved image")}: {banner.imageName||L("รูปที่อัปโหลด|Uploaded image")} · {bannerSizeLabel(banner.image.size)}</small><button className="soft danger-text" disabled={bannerSaving} onClick={()=>persistBanner({...banner,id:banner.id==="custom"?"morning":banner.id,image:null,imageName:""})}><Trash2/>{L("ลบรูปที่อัปโหลด|Remove uploaded image")}</button></div>}
+      {banner.id!=="plain"&&<div className="line wrap"><span>{L("ตำแหน่งภาพ|Image position")}</span><div className="tabs" role="group" aria-label={L("ตำแหน่งภาพ|Image position")}>{[["top","ด้านบน|Top"],["center","กลาง|Center"],["bottom","ด้านล่าง|Bottom"]].map(([id,name])=><button key={id} disabled={bannerSaving} className={banner.position===id?"selected":""} aria-pressed={banner.position===id} onClick={()=>persistBanner({...banner,position:id})}>{L(name)}</button>)}</div></div>}
+      {bannerError&&<p role="alert" className="danger-text">{bannerError}</p>}
+      <small>{L("รูปที่อัปโหลดไม่ซิงก์ข้ามเครื่องและไม่อยู่ในไฟล์สำรอง Goal|Uploaded images do not sync across devices and are not included in goal JSON backups.")}</small>
+    </Box>
+  </div>
+}
 function SettingsPage() {
   return (
     <>
       <AppearanceSettings />
+      <BannerSettings />
       <Box title="ข้อมูลส่วนตัว|Personal settings">
         <button className="soft" onClick={() => edit("prefs", s.prefs)}>
           {L("ชื่อเล่น|Preferred name")} · {s.prefs.title || "+"}
@@ -2947,6 +3013,7 @@ async function boot() {
     error = "เปิดฐานข้อมูลไม่ได้ โปรดตรวจการจัดเก็บ|Storage unavailable";
     s = s || sampleData();
   }
+  try{setBannerMemory(await get(BANNER_STORAGE_KEY));}catch{banner={...defaultBanner};}
   createRoot(document.getElementById("root")).render(<App />);
 }
 boot();

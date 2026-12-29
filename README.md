@@ -74,6 +74,8 @@ Some workspace forms keep their original underlying schema (such as grade calcul
 
 - **Appearance:** Settings → Appearance offers six colour presets (Lavender, Rose, Mint, Ocean, Peach, Slate), a custom colour picker, and independent Light/Dark modes. Colours apply to the application chrome, shared charts and progress indicators; goal-specific colours remain separate. Appearance is saved in browser localStorage without changing planner records.
 
+- **Dashboard banner:** choose five landscape images or theme-only mode, set the vertical image position, or upload a JPG/PNG/WebP (up to 10 MB). Custom images are optimized to at most 1800×1000 and 768 KiB before being saved as one local IndexedDB image; the original is not uploaded to a server. Banner preferences persist on this browser and are independent of goal backups. Removing or replacing the custom image frees its logical storage entry.
+
 ## 🎨 Design system
 
 Soft lavender and pastel category cards, rounded surfaces and readable typography. Main accent `#B9ACF5`; background `#FAF9FD`; text `#252139`. Typography: Inter, Plus Jakarta Sans and Noto Sans Thai. Icons: Lucide.
