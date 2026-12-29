@@ -179,7 +179,7 @@ let s,
   home = index(),
   en = false,
   dark = false;
-let db = () => (mode ? "life27-demo" : "life27");
+let db = () => (mode ? "life27-demo-public-v2" : "life27");
 try {
   en = localStorage.getItem("vision27-language") === "en";
   dark = localStorage.getItem("life-dark") === "1";
@@ -861,19 +861,19 @@ function GoalCards() {
               <div className="goalcard-copy">
                 <button className="goalname" onClick={() => go(goalPage(c))}>
                   {c === 4 && !g.custom && g.title === names[4]
-                    ? L("ออมเงินรายเดือน|Monthly Savings")
+                    ? L("งบรายเดือน|Monthly Budget")
                     : label(g)}
                 </button>
                 <small title={g.aim ? L(g.aim) : undefined}>
-                  {g.aim && !g.aim.startsWith("อ่านหนังสือทั่วไปอย่างน้อย 5 เล่ม")
+                  {g.aim
                     ? L(g.aim)
                     : [
-                        "GPA " + num(g.target),
-                        "Security+ · CISSP · OSCP",
-                        L("จีนกลาง · ฝรั่งเศส|Mandarin · French"),
+                        L("ฝึกทักษะสร้างสรรค์|Creative practice"),
+                        L("Plan · Build · Share|Plan · Build · Share"),
+                        L("การเขียน · การนำเสนอ|Writing · Presenting"),
                         L("สุขภาพและความแข็งแรง|Wellness & fitness"),
                         baht(g.target) + " / " + L("เดือน|month"),
-                        L("ญี่ปุ่น · จีน|Japan · China"),
+                        L("ธรรมชาติ · เมือง|Nature · City"),
                         num(g.target) + " h",
                         num(g.target) + " " + L("เล่ม / ปี|books / year"),
                       ][c]}
@@ -2191,7 +2191,7 @@ async function restore(e) {
 }
 async function switchMode() {
   if (saving) return;
-  let key = mode ? "life27" : "life27-demo",
+  let key = mode ? "life27" : "life27-demo-public-v2",
     x = await get(key);
   if (!x) {
     x = mode
@@ -2206,7 +2206,7 @@ async function switchMode() {
         kind: "money",
         date: days[mr(m)[0]],
         id: uid(),
-        saved: [18000, 23500, 25000, 21000, 26000, 12000][m],
+        saved: [1800, 2350, 3000, 2100, 2750, 3000][m],
       }));
       for (let j = 0; j <= 165; j++)
         x.habits.forEach(
