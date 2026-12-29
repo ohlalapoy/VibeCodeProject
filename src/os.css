@@ -2422,3 +2422,30 @@ body[data-theme=lavender]:not(.dark) .hero:before {background:linear-gradient(90
 .appearance-intro,.appearance-mode {justify-content:space-between}
 .appearance-mode {border-top:1px solid var(--border);padding-top:16px;margin-top:8px}
 @media(max-width:680px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.theme-option{padding:9px}.theme-mini{height:61px}}
+
+/* Banner images are independent of the selected app colour. */
+body[data-theme] .hero[data-banner] {background-size:cover;background-repeat:no-repeat;background-blend-mode:normal}
+body[data-theme] .hero[data-banner]:not([data-banner=morning]):before {background:linear-gradient(90deg,var(--theme-hero-light) 5%,color-mix(in srgb,var(--theme-hero-light) 76%,transparent) 36%,transparent 82%)}
+body.dark[data-theme] .hero[data-banner]:before {background:linear-gradient(90deg,var(--theme-hero-dark) 5%,color-mix(in srgb,var(--theme-hero-dark) 76%,transparent) 40%,transparent 90%)}
+body[data-theme] .hero[data-banner=plain] {background:var(--theme-hero-light)}
+body.dark[data-theme] .hero[data-banner=plain] {background:var(--theme-hero-dark)}
+.banner-edit {position:absolute;z-index:2;right:14px;top:14px;width:34px;height:34px;border-radius:12px;background:color-mix(in srgb,var(--paper) 85%,transparent);border:1px solid var(--border);color:var(--ink)}
+#banner-settings {scroll-margin-top:18px}
+.banner-preview {position:relative;isolation:isolate;min-height:118px;border-radius:18px;background-color:var(--theme-hero-light);background-size:cover;background-repeat:no-repeat;overflow:hidden;display:flex;align-items:center;padding:18px;color:var(--theme-active-ink)}
+.banner-preview:before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--theme-hero-light),color-mix(in srgb,var(--theme-hero-light) 65%,transparent) 45%,transparent 90%)}
+.banner-preview h3 {color:inherit;font-size:21px;font-weight:700;margin:4px 0}
+.banner-preview small,.banner-preview span {color:inherit}
+body.dark .banner-preview {background-color:var(--theme-hero-dark);color:#fff}
+body.dark .banner-preview:before {background:linear-gradient(90deg,var(--theme-hero-dark),color-mix(in srgb,var(--theme-hero-dark) 65%,transparent) 45%,transparent 90%)}
+.banner-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.banner-option {display:flex;flex-direction:column;align-items:stretch;border:1px solid var(--border);background:var(--paper);border-radius:16px;padding:8px;min-width:0;text-align:left;color:var(--ink)}
+.banner-option.selected {border-color:var(--theme-accent);box-shadow:0 0 0 1px var(--theme-accent)}
+.banner-option:hover {opacity:1;border-color:var(--theme-accent)}
+.banner-thumb {width:100%;height:72px;background-color:var(--theme-pastel);background-size:cover;background-position:center;border-radius:9px}
+.banner-option>span {display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:13px;font-weight:600;padding:3px 1px}
+.banner-option>span svg {color:var(--theme-accent);width:15px;height:15px}
+.banner-upload-row {display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:14px}
+.banner-upload {position:relative;overflow:hidden;cursor:pointer}
+.banner-upload input {position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.banner-upload.disabled {opacity:.5;cursor:wait}
+@media(max-width:680px){.banner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.banner-thumb{height:58px}.banner-edit{right:9px;top:9px;width:30px;height:30px}.banner-upload-row .grow{flex-basis:100%}}
