@@ -1,11 +1,12 @@
+import { activeGoals, goalTypes, goalColors, goalIcons } from "./goals.js";
 import { certs, langs, places, skills, physics, names, days } from "./life.js";
 export const kinds = {
   course: "วิชาและผลการเรียน|Course & grades",
   assignment: "งานและการสอบ|Assignment / exam",
   study: "บันทึกการเรียน|Study session",
-  exam: "ข้อมูลการสอบ|Exam record",
-  cyber: "บันทึกการเตรียมสอบ|Study & practice",
-  language: "ฝึกภาษา|Language session",
+  exam: "ประเมินโปรเจกต์|Project review",
+  cyber: "บันทึกโปรเจกต์|Project practice",
+  language: "ฝึกสื่อสาร|Communication session",
   health: "สุขภาพวันนี้|Wellness log",
   money: "งบเดือนนี้|Monthly budget",
   debt: "บัญชีหนี้|Debt account",
@@ -17,6 +18,8 @@ export const kinds = {
   task: "งาน|Task",
   habit: "นิสัย|Habit",
   goal: "เป้าหมาย|Goal",
+  goalProgress: "บันทึกความคืบหน้า|Log progress",
+  goalNote: "บันทึกเป้าหมาย|Goal note",
   milestone: "หมุดหมาย|Milestone",
   period: "ช่วงพักหรือช่วงสอบ|Rest or exam period",
   semester: "ภาคเรียน|Semester",
@@ -54,7 +57,7 @@ export function schema(k, r, s) {
     note = ["note", "บันทึก|Notes", "area"],
     file = ["file", "แนบไฟล์|Attachment", "file"],
     done = ["done", "เสร็จแล้ว|Completed", "check"],
-    cat = ["cat", "หมวดหมู่|Category", names, true],
+    cat = ["cat", "หมวดหมู่|Category", Object.fromEntries(activeGoals(s).map(g=>[g.cat,g.title])), true],
     resource = ["resource", "แหล่งเรียนรู้|Resources", "area"],
     score = ["score", "คะแนน|Score", "number"],
     end = ["end", "สิ้นสุด|End date", "date"],
@@ -127,11 +130,14 @@ export function schema(k, r, s) {
     goal: [
       title,
       area("aim", "เป้าหมายส่วนตัว|Personal objective"),
-      ...([2, 3, 4, 6, 7].includes(r.cat)
+      ["color", "สี|Color", goalColors],
+      ["icon", "ไอคอน|Icon", goalIcons],
+      ...(r.cat >= 8 ? [["type", "รูปแบบการติดตาม|Tracking type", goalTypes, true], ...(r.type === "numeric" || r.type === "habit" ? [num("target","เป้าหมาย|Target",true)] : []), ...(r.type === "numeric" ? [["unit","หน่วย|Unit"]] : [])] : []),
+      ...([0, 2, 3, 4, 6, 7].includes(r.cat)
         ? [
             num(
               "target",
-              r.cat === 4
+              r.cat === 0 ? "เป้าเกรด|Grade target" : r.cat === 4
                 ? "เป้าออมต่อเดือน ฿|Monthly savings target ฿"
                 : r.cat === 3
                   ? "จำนวนวันที่ทำได้ตามเป้าสุขภาพ|Wellness days target"
@@ -150,6 +156,8 @@ export function schema(k, r, s) {
           ]
         : []),
     ],
+    goalProgress: [date, num("value","ค่าความคืบหน้า|Progress value",true,s.goals[r.cat]?.type==="percentage"?100:undefined),note],
+    goalNote: [date,title,note],
     milestone: [date, title, cat, done, note],
     habit: [title],
     prefs: [["title", "ชื่อเล่น|Preferred name"]],
@@ -191,18 +199,18 @@ export function schema(k, r, s) {
     exam: [
       date,
       group(certs),
-      ["due", "วันสอบ|Exam date", "date"],
-      num("fee", "ค่าสอบ ฿|Exam fee ฿"),
+      ["due", "วันตรวจงาน|Review date", "date"],
+      num("fee", "ค่าใช้จ่าย ฿|Project cost ฿"),
       [
         "result",
-        "ผลสอบ|Exam result",
+        "ผลตรวจงาน|Review result",
         {
-          pending: "รอผลหรือยังไม่สอบ|Pending / not taken",
-          pass: "ผ่าน|Passed",
-          fail: "ไม่ผ่าน|Not passed",
+          pending: "ยังไม่เสร็จ|Pending",
+          pass: "เสร็จแล้ว|Completed",
+          fail: "ต้องปรับปรุง|Needs revision",
         },
       ],
-      check("certified", "ได้รับการรับรองอย่างเป็นทางการ|Credential awarded"),
+      check("certified", "ตรวจทานแล้ว|Reviewed"),
       note,
     ],
     cyber: [
@@ -211,7 +219,7 @@ export function schema(k, r, s) {
       minutes,
       num("mock", "คะแนนสอบจำลอง %|Practice score %", false, 100),
       num("ready", "ประเมินความพร้อม %|Readiness %", false, 100),
-      area("lab", "แล็บที่ได้รับอนุญาตเท่านั้น|Authorized labs only"),
+      area("lab", "บันทึกต้นแบบ|Prototype notes"),
       resource,
       note,
     ],
@@ -337,3 +345,4 @@ export function schema(k, r, s) {
     ],
   }[k];
 }
+

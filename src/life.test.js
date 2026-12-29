@@ -190,3 +190,46 @@ assert.equal(money(fromOld(old), 10).saved, 12500);
 console.log(
   "Plan, grading, progress, savings, migration and debt checks passed",
 );
+
+
+// Dynamic categories are stable across modifications and old plan upgrades.
+const {activeGoals,visibleTasks,visibleMilestones,visibleRecords,visibleHabits,weightedProgress, createGoal,archiveGoal,moveGoal,deleteGoal}=await import("./goals.js");
+let dynamic=initial();
+dynamic.records.push({id:"book-example",kind:"book",title:"Demo",date:days[0],bookStatus:"finished"});
+dynamic=archiveGoal(dynamic,7);
+assert.equal(activeGoals(dynamic).length,7);
+assert.ok(!visibleTasks(dynamic).some(t=>t.cat===7));
+assert.ok(!visibleMilestones(dynamic).some(t=>t.cat===7));
+assert.equal(visibleRecords(dynamic).length,0);
+assert.ok(!visibleHabits(dynamic).some(h=>h.id==="screen-free"));
+assert.equal(outcomes(dynamic,0)[7],null);
+dynamic=archiveGoal(dynamic,7,false);
+assert.equal(activeGoals(dynamic).length,8);
+assert.equal(visibleRecords(dynamic).length,1);
+dynamic=createGoal(dynamic,{title:"Demo project",type:"numeric",target:20,weight:1});
+assert.equal(activeGoals(dynamic).at(-1).cat,8);
+dynamic.records.push({id:"progress",kind:"goalProgress",cat:8,value:5,date:days[0]});
+assert.equal(outcomes(dynamic,0)[8],25);
+dynamic=moveGoal(dynamic,8,-1);
+assert.equal(activeGoals(dynamic).at(-2).cat,8);
+dynamic=createGoal(dynamic,{title:"Checklist",type:"checklist",weight:1});
+dynamic.tasks.push({id:"custom-a",cat:9,date:days[0],status:"done"},{id:"custom-b",cat:9,date:days[0],status:"open"});
+assert.equal(outcomes(dynamic,0)[9],50);
+dynamic=createGoal(dynamic,{title:"Habit",type:"habit",weight:1,target:5});
+dynamic.habits.push({id:"custom-habit",cat:10,title:"Practice"});
+dynamic.log["custom-habit-0"]=1;
+assert.equal(outcomes(dynamic,0)[10],20);
+dynamic=createGoal(dynamic,{title:"Percentage",type:"percentage",weight:1});
+dynamic.records.push({id:"p2",kind:"goalProgress",cat:11,value:80,date:days[0]});
+assert.equal(outcomes(dynamic,0)[11],80);
+dynamic=deleteGoal(dynamic,7);
+assert.equal(dynamic.goals[7].deleted,true);
+assert.ok(!dynamic.tasks.some(t=>t.cat===7));
+assert.ok(!dynamic.milestones.some(t=>t.cat===7));
+assert.ok(!dynamic.records.some(r=>r.kind==="book"));
+assert.ok(!expandDailyPlan(JSON.parse(JSON.stringify(dynamic))).tasks.some(t=>t.cat===7));
+assert.equal(activeGoals(dynamic).find(g=>g.cat===8).title,"Demo project");
+dynamic=deleteGoal(dynamic,10);
+assert.equal(dynamic.log["custom-habit-0"],undefined);
+assert.equal(weightedProgress(dynamic, outcomes(dynamic,0))!=null,true);
+console.log("Dynamic goal creation, archive, restore, ordering, progress, deletion and persistence tests passed");

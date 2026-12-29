@@ -1,3 +1,4 @@
+import { goalActive, visibleHabits, customOutcome } from "./goals.js";
 import { days, dow, week, due, hit, migrate, savings, fresh } from "./model.js";
 export { days, week, dow };
 export const dates = days.map((_, i) => i),
@@ -181,12 +182,12 @@ export function dailyTask(i, cat) {
         ];
       if (level === 3 && t.prefix === physics[3][3] && d !== 6)
         t.title = [
-          เลือกไอเดียงานอดิเรกหนึ่งอย่าง|Choose one small hobby idea,
-          ร่างรูปแบบชิ้นงานตัวอย่าง|Sketch a sample project,
-          ทบทวนเครื่องมือและผลที่คาดหวัง|Review tools and expected results,
-          ทำต้นแบบขนาดเล็ก|Try a simple prototype,
-          เทียบผลกับไอเดียเริ่มต้น|Compare the result with the idea,
-          จดสิ่งที่ได้เรียนรู้และสิ่งที่จะปรับ|Record learning and one improvement,
+          "เลือกไอเดียงานอดิเรกหนึ่งอย่าง|Choose one small hobby idea",
+          "ร่างรูปแบบชิ้นงานตัวอย่าง|Sketch a sample project",
+          "ทบทวนเครื่องมือและผลที่คาดหวัง|Review tools and expected results",
+          "ทำต้นแบบขนาดเล็ก|Try a simple prototype",
+          "เทียบผลกับไอเดียเริ่มต้น|Compare the result with the idea",
+          "จดสิ่งที่ได้เรียนรู้และสิ่งที่จะปรับ|Record learning and one improvement",
         ][d];
     }
   }
@@ -384,7 +385,7 @@ export function initial() {
     goals: names.slice(0, 7).map((title, cat) => ({
       title,
       cat,
-      target: [4, 3, 24, 120, 3000, 2, 36][cat],
+      target: [3.5, 3, 24, 120, 3000, 2, 36][cat],
       weight: 1,
     })),
     habits: habits.map((title, i) => ({ title, id: "h" + i })),
@@ -470,7 +471,7 @@ export function consistency(s, range) {
   let done = 0,
     n = 0;
   for (let i of range)
-    for (let h of s.habits) {
+    for (let h of visibleHabits(s)) {
       let v = s.log[h.id + "-" + i];
       if (v === 1) done++;
       if (v === 1 || v === 2) n++;
@@ -527,8 +528,8 @@ export function outcomes(s, i) {
   let passed = certs.filter((_, n) =>
     rows(s, "exam", i).some((r) => +r.group === n && r.result === "pass"),
   ).length;
-  return [
-    academic == null ? null : rate(academic, 4),
+  const base = [
+    academic == null ? null : rate(academic, target(0)),
     rate(passed, 3),
     rate(sum(rows(s, "language", i), "minutes") / 60, target(2)),
     rate(
@@ -552,4 +553,6 @@ export function outcomes(s, i) {
     rate(sum(rows(s, "physics", i), "minutes") / 60, target(6)),
     ...(s.goals[7] ? [rate(booksFinished(rows(s, "book", i)), target(7))] : []),
   ];
+  return s.goals.map(g => !goalActive(s,g.cat) ? null : g.cat < 8 ? base[g.cat] : customOutcome(s,g,days[i],days));
 }
+
