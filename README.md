@@ -12,7 +12,7 @@ A local-first React app for goals, habits, projects, budgets, and reflection.
 
 </div>
 
-![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/dashboard-preview-demo.svg)
+![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/Dashboard.jpg)
 
 *Illustrative demo design, not a live screenshot. The app uses responsive lavender styling; layouts and progress change with your local entries. All example content in this image is fictional.*
 
