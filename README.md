@@ -4,6 +4,7 @@
 
 **A calm, bilingual planner — shown with fictional demo data.**
 
+**A personal project, 100% vibe-coded with AI. Built to replace the templates and habit tracker subscription I was paying for every year, and to give me an app I can customize whenever I need.**
 A local-first React app for goals, habits, projects, budgets, and reflection.
 
 `React` · `Vite` · `Tailwind CSS` · `Recharts` · `IndexedDB` · `Vibe Coding`
