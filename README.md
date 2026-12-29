@@ -13,7 +13,7 @@ A local-first React app for goals, habits, projects, budgets, and reflection.
 </div>
 
 **Application Architect**
-![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/App_Architecture.jpg)
+![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/App_Architecture.png)
 
 **DEMO Application**
 
