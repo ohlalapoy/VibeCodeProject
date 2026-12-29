@@ -12,23 +12,31 @@ A local-first React app for goals, habits, projects, budgets, and reflection.
 
 </div>
 
-**Application Architect**
-![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/App_Architecture.png)
+## 🖼️ Application preview
 
-**DEMO Application**
+### Application architecture
 
-Dashboard to summarize your goals
-![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/Dashboard.jpg)
+![Local-first LIFE OS application architecture](docs/App_Architecture.png)
 
-You can Track small tasks for each goals
-![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/Habit_Track_calendar.jpg)
+### Demo screenshots
 
-Track your progress, what have you done so far !! :)
-![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/goal_tracks.jpg)
+**Dashboard — an overview of your goals and progress**
 
-Customize your goal at anytime 
-![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/customize_goal.jpg)
+![Illustrative demo dashboard](docs/Dashboard.jpg)
 
+**Daily tasks and habit calendar**
+
+![Illustrative demo daily tasks and habit calendar](docs/Habit_Track_calendar.jpg)
+
+**Goal tracking and progress**
+
+![Illustrative demo goal tracking](docs/goal_tracks.jpg)
+
+**Customize your goals**
+
+![Illustrative demo goal customization](docs/customize_goal.jpg)
+
+> These existing screenshots illustrate the demo experience; appearance and banner options may differ in the latest version.
 
 ## ✨ About
 
@@ -49,32 +57,62 @@ This publicly shareable repository uses **fictional sample goals, tasks, milesto
 | ✨ Hobbies & Ideas | Try crafts, photography, and creative experiments |
 | 📚 Reading & Screen-Free Time | Read five example books and make time off-screen |
 
-Goal labels, targets, records and schedules can be adjusted in the app.
+All sample figures are illustrative only. Rename or replace these areas to make the planner your own.
 
-### Dynamic Life Areas
+## 💜 Current features
 
-Go to **Goals → Manage life areas** to add, edit, reorder, archive, restore, or permanently delete a goal. The sidebar, dashboard, calendar, task filters and progress calculations follow the active goals automatically. New goals support numeric targets, manual percentages, checklist progress and habit-day targets. Existing specialized workspaces retain their own trackers. Archive keeps related records; delete removes associated data after confirmation. Export a JSON backup before deleting if you want to keep a copy.
- The sample figures are **illustrative only**.
+| Feature | What you can do |
+|---|---|
+| Dashboard | View weighted annual goal outcomes, daily progress, habit consistency, milestones and active goal cards. |
+| Dynamic life areas | Add, edit, reorder, archive, restore or permanently delete goals; customize title, target, weight, colour and icon. |
+| Goal tracking | Choose numeric targets, manual percentages, checklists or habit-day targets for new goals; log progress, tasks, milestones and notes. |
+| Daily focus | Complete, defer and reschedule generated tasks; schedule rest days. |
+| Calendar | Switch between year, month, week and day views, filter tasks and use drag-and-drop. |
+| Specialized workspaces | Use existing course, project-study, communication, wellness, budget, outing and hobby trackers. |
+| Habits, journal and reading | Track daily habits, reflections, notes, attachments and books. |
+| Reports | Visualize outcome and activity metrics, with export options. |
+| Theme customization | Choose six colour presets or a custom colour, independently of Light/Dark mode. |
+| Dashboard banner | Choose a landscape, use theme colour only, or add a personal image kept locally. |
+| Local-first storage | Save planner records to IndexedDB, with JSON export/import and no account or cloud database required. |
+| Demo mode | Start with fictional editable examples, and reset demo records after confirmation. |
+| Bilingual interface | Thai/English, responsive layout and quick search (`Ctrl/Cmd + K`). |
 
-## 💜 Features
+### 1. Dynamic goals and sidebar
 
-- **Dashboard:** weighted annual outcome, daily progress, habit consistency, milestones and customizable pastel goal cards.
-- **Daily focus:** generated 2027 tasks with completion, deferral, rescheduling and rest days.
-- **Calendar:** year, month, week and day views with filtering and drag-and-drop.
-- **Goal workspaces:** customizable goals plus specialized course, project-study, communication, wellness, budget, outing and hobby logs.
-- **Habit tracker, journal and reading:** daily habits, reflections, notes, attachments and books.
-- **Reports:** progress charts, activity metrics and export options.
-- **Local-first:** records persist in browser IndexedDB; JSON import/export is supported.
-- **Demo-first:** opens with fictional, editable examples in a separate browser storage key. Settings → Reset demo restores the sample dataset after confirmation.
-- **Accessibility:** Thai/English interface, dark mode, responsive layout and quick search (`Ctrl/Cmd + K`).
+Open **Goals → Manage life areas**:
 
-### A note about specialized workspaces
+- Select **Add goal** and choose a tracking type: numeric target, percentage, checklist or habit days.
+- Edit the goal's title, target, weight, colour and icon; move active goals up or down.
+- **Archive** hides a goal from active navigation and calculations while retaining its records. Restore it from **Archived goals**.
+- **Delete** permanently removes the goal's associated tasks, milestones, habits and records after confirmation. Export a backup first if needed.
+- Active goals automatically populate the sidebar, dashboard, calendar, task filters and weighted outcome calculations. New goals get their own workspace.
 
-Some workspace forms keep their original underlying schema (such as grade calculations, exam records and study logs) for compatibility with existing saves. Their public **default goals and example content are synthetic**; the tracker is a customizable template, not a promise that every form has been generalized.
+Some existing specialized forms retain their underlying schema (including grade calculations, exam records and study logs) for compatibility with existing saves. Their public defaults are synthetic; not every specialized form has been generalized.
 
-- **Appearance:** Settings → Appearance offers six colour presets (Lavender, Rose, Mint, Ocean, Peach, Slate), a custom colour picker, and independent Light/Dark modes. Colours apply to the application chrome, shared charts and progress indicators; goal-specific colours remain separate. Appearance is saved in browser localStorage without changing planner records.
+### 2. Personalize the theme
 
-- **Dashboard banner:** choose five landscape images or theme-only mode, set the vertical image position, or upload a JPG/PNG/WebP (up to 10 MB). Custom images are optimized to at most 1800×1000 and 768 KiB before being saved as one local IndexedDB image; the original is not uploaded to a server. Banner preferences persist on this browser and are independent of goal backups. Removing or replacing the custom image frees its logical storage entry.
+Open **Settings → Appearance**:
+
+- Six presets: Lavender, Rose, Mint, Ocean, Peach and Slate.
+- Pick a custom colour or reset to the default lavender.
+- Switch between Light and Dark modes independently of the selected colour.
+- Shared charts, navigation and progress indicators follow the theme; individual goal colours remain independent.
+- Theme preferences are saved in browser localStorage without changing planner records.
+
+### 3. Customize the dashboard banner
+
+Open **Settings → Dashboard banner**, or select the pencil icon on the dashboard banner.
+
+- Five landscapes: Lavender morning, Quiet lake, Ocean coast, Misty forest and Sunset dunes.
+- Theme-colour-only mode, live preview and Top / Center / Bottom positioning.
+- Upload your own JPG, PNG or WebP (up to 10 MB). The browser optimizes it to fit within 1800 × 1000 pixels and 768 KiB before saving a single image locally.
+- Replace or remove the saved image, or switch back to a preset. No upload to a server is needed.
+
+Uploaded banner images do not sync across devices and are not included in the goal JSON backup.
+
+### 4. Backup and restore
+
+Open **Settings → Backup & restore** to export or import planner records as JSON. **Reset demo** restores the fictional sample planner after confirmation. Back up your data before deleting goals, resetting the demo or clearing browser storage.
 
 ## 🎨 Design system
 
@@ -103,12 +141,22 @@ npm run preview
 
 No account, API key or backend is required.
 
+## 💾 Where your data lives
+
+| Data | Storage | Included in planner JSON backup? |
+|---|---|---|
+| Goals, tasks, habits, milestones, notes and planner records | Browser IndexedDB | Yes |
+| Theme colour and display mode | Browser localStorage | No |
+| Banner selection and custom image | Separate IndexedDB entry | No |
+
+Data is specific to the browser profile and site origin. Clearing site data or switching browsers can remove or separate your local workspace; there is no automatic cross-device sync. JSON backups may contain sensitive records and attachments and are not encrypted by the app. Keep them somewhere safe.
+
 ## 📁 Project structure
 
 ```text
 VibeCodeProject/
-├── docs/dashboard-preview-demo.svg  # Fictional demo illustration
-├── public/                         # Lavender scenery assets
+├── docs/                          # Architecture and demo screenshots
+├── public/                        # Preset landscape images (including banners/)
 ├── src/
 │   ├── os.jsx                      # UI and demo mode
 │   ├── os.css                      # Styling
@@ -116,9 +164,13 @@ VibeCodeProject/
 │   ├── milestones.js               # Demo-friendly annual roadmap
 │   ├── fields.js                    # Forms and data fields
 │   ├── model.js                     # Dates and migration
-│   └── life.test.js                 # Logic assertions
+│   ├── goals.js                     # Dynamic goals and outcome helpers
+│   ├── theme.js                     # Theme presets and colour tokens
+│   ├── banner.js                    # Banner presets, validation and optimization
+│   └── life.test.js                 # Goal, theme and banner logic assertions
 ├── index.html
 ├── package.json
+├── package-lock.json
 └── README.md
 ```
 
@@ -131,9 +183,15 @@ VibeCodeProject/
 - JSON exports can contain sensitive notes and attachments. Keep backups outside the public repository.
 - Publishing source code publicly also exposes **past commits**. Updating current files does **not** remove content from Git history, forks, caches, existing deployments or screenshots. Review your commit history and published Pages before sharing.
 
+## 🗺️ Planned work (not implemented yet)
+
+The current release is a browser-based web application, not an App Store release. Future work under consideration includes a mobile-first UI, iOS packaging with Capacitor, dependency / supply-chain review aligned with OWASP Mobile, hardened local storage, encrypted backups and on-device testing. These are roadmap items, not existing security guarantees or completed features.
+
 ## 🇹🇭 เกี่ยวกับโปรเจกต์
 
 **2027 LIFE OS** เป็นเว็บแอปติดตามเป้าหมายและกิจวัตรประจำวัน พัฒนาด้วย React ผ่านกระบวนการ Vibe Coding เก็บข้อมูลไว้ในเบราว์เซอร์ รองรับภาษาไทย/อังกฤษ และมีโหมด Demo แยกจากข้อมูลที่ใช้งานจริง
+
+**ฟีเจอร์ล่าสุด:** เพิ่ม/แก้ไข/จัดลำดับ/ซ่อน/กู้คืน/ลบ Goal ได้ โดย Sidebar และ Dashboard ปรับตาม Goal ที่เปิดใช้งาน เปลี่ยนสีธีมและ Light/Dark Mode ได้ รวมถึงเลือกภาพ Banner หรืออัปโหลดภาพของตัวเอง ภาพที่อัปโหลดจะถูกย่อขนาดและเก็บในเบราว์เซอร์ ไม่ส่งขึ้นเซิร์ฟเวอร์ และไม่รวมอยู่ในไฟล์สำรอง Goal
 
 **ข้อมูลเป้าหมาย ตัวเลข งบประมาณ งาน และตัวอย่างภาพใน Repository นี้เป็นข้อมูลสมมติสำหรับสาธิต** ไม่ใช่แผนชีวิตหรือเป้าหมายส่วนตัวของผู้พัฒนา
 
