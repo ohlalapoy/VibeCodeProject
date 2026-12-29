@@ -4,138 +4,52 @@ export const dates = days.map((_, i) => i),
   month = (i) => Number(days[i].slice(5, 7)) - 1,
   quarter = (i) => Math.floor(month(i) / 3);
 export const names = [
-  "การเรียน|Academic",
-  "ความปลอดภัยไซเบอร์|Cybersecurity",
-  "ภาษา|Languages",
-  "สุขภาพและฟิตเนส|Health & Fitness",
-  "การเงิน|Finance",
-  "ท่องเที่ยว|Travel",
-  "ควอนตัมและฟิสิกส์|Quantum & Physics",
-  "อ่านหนังสือและพักหน้าจอ|Reading & Digital Detox",
+  "การเรียนรู้สร้างสรรค์|Creative Learning",
+  "โปรเจกต์ดิจิทัล|Digital Projects",
+  "ทักษะการสื่อสาร|Communication Skills",
+  "สุขภาพและความเป็นอยู่|Wellness",
+  "วางแผนงบประมาณ|Budgeting",
+  "ทริปวันหยุด|Weekend Adventures",
+  "งานอดิเรกและไอเดีย|Hobbies & Ideas",
+  "อ่านหนังสือและพักหน้าจอ|Reading & Screen-Free Time"
 ];
 export const phases = [
-  "วางรากฐาน|Foundation",
-  "เติบโต|Growth",
-  "ก้าวข้ามขีดจำกัด|Breakthrough",
-  "เปลี่ยนแปลง|Transformation",
+  "เริ่มต้น|Getting started", "ฝึกฝน|Practice",
+  "สร้างผลงาน|Make something", "สรุปและแชร์|Reflect & share"
 ];
-export const certs = ["CompTIA Security+", "CISSP", "OSCP"],
-  langs = ["จีนกลาง|Mandarin", "ฝรั่งเศส|French"],
-  places = ["ญี่ปุ่น|Japan", "จีน|China"];
+export const certs = ["Plan", "Build", "Share"],
+  langs = ["เขียนสื่อสาร|Writing", "การนำเสนอ|Presenting"],
+  places = ["เที่ยวธรรมชาติ|Nature outing", "เที่ยวเมือง|City outing"];
 export const physics = [
-  [
-    "คณิตศาสตร์|Mathematics",
-    "พีชคณิต|Algebra",
-    "เวกเตอร์|Vectors",
-    "กลศาสตร์คลาสสิก|Classical mechanics",
-  ],
-  [
-    "พลังงาน|Energy",
-    "คลื่น|Waves",
-    "แม่เหล็กไฟฟ้า|Electromagnetism",
-    "สัมพัทธภาพ|Relativity",
-  ],
-  [
-    "ทวิภาวะคลื่นและอนุภาค|Wave-particle duality",
-    "การซ้อนทับ|Superposition",
-    "ความไม่แน่นอน|Uncertainty",
-    "การพัวพัน|Entanglement",
-  ],
-  [
-    "คิวบิต|Qubits",
-    "เกตควอนตัม|Quantum gates",
-    "วงจรควอนตัม|Quantum circuits",
-    "โครงงานควอนตัม|Quantum computing mini project",
-  ],
+  ["ไอเดียใหม่|Brainstorm ideas","สเก็ตช์|Sketching","ทดลองวัสดุ|Explore materials","บันทึกไอเดีย|Idea journal"],
+  ["ทักษะการถ่ายภาพ|Photography","แสงและสี|Light and color","องค์ประกอบภาพ|Composition","โปรเจกต์ภาพถ่าย|Photo mini project"],
+  ["งานประดิษฐ์|Crafts","สร้างต้นแบบ|Prototyping","ทดลองและปรับปรุง|Test and refine","ทำชิ้นงาน|Finish a creation"],
+  ["จัดพอร์ต|Curate portfolio","เล่าเรื่องผลงาน|Tell the story","แบ่งปันผลงาน|Share work","ทบทวนงานอดิเรก|Review hobbies"]
 ];
 export const topics = [
-  [
-    "หลักการความปลอดภัย|Security concepts",
-    "ภัยคุกคามและการป้องกัน|Threats and defenses",
-    "สถาปัตยกรรม|Architecture",
-    "การปฏิบัติการ|Operations",
-    "ธรรมาภิบาลและความเสี่ยง|Governance and risk",
-  ],
-  [
-    "การบริหารความเสี่ยง|Risk management",
-    "การคุ้มครองทรัพย์สิน|Asset security",
-    "วิศวกรรมความปลอดภัย|Security engineering",
-    "เครือข่าย|Network security",
-    "การจัดการสิทธิ์|Identity and access",
-    "การประเมิน|Assessment",
-    "การปฏิบัติการ|Operations",
-    "การพัฒนาซอฟต์แวร์|Software security",
-  ],
-  [
-    "ขอบเขตและการอนุญาต|Scope and authorization",
-    "พื้นฐานระบบ|System fundamentals",
-    "ฝึกในแล็บที่อนุญาต|Authorized lab practice",
-    "การเขียนรายงาน|Reporting",
-    "ทบทวนความพร้อม|Readiness review",
-  ],
+  ["ระดมไอเดีย|Ideation","กำหนดขอบเขต|Scoping","เตรียมเครื่องมือ|Tools","จัดลำดับงาน|Priorities","สรุปแผน|Planning"],
+  ["ออกแบบขั้นตอน|Workflow design","ทดลองต้นแบบ|Prototype","ประเมินผล|Feedback","ปรับปรุง|Iteration","จัดทำเอกสาร|Documentation"],
+  ["จัดทำสาธิต|Demo preparation","ตรวจความพร้อม|Quality check","แบ่งปันบทเรียน|Share takeaways","ทบทวนผล|Reflection","วางแผนถัดไป|Next steps"]
 ];
 export const skills = [
-  [
-    "พินอิน|Pinyin",
-    "การออกเสียงและวรรณยุกต์|Pronunciation and tones",
-    "ตัวอักษรจีน|Characters",
-  ],
-  ["การออกเสียง|Pronunciation", "การเขียน|Writing"],
-].map((x) => [
-  ...x,
-  "คำศัพท์|Vocabulary",
-  "ไวยากรณ์|Grammar",
-  "การอ่าน|Reading",
-  "การฟัง|Listening",
-  "การพูด|Speaking",
-]);
+  ["การเขียน|Writing","โครงเรื่อง|Structure","การแก้ไขข้อความ|Editing","คำศัพท์|Vocabulary","การอ่าน|Reading","การฟัง|Listening","การเล่าเรื่อง|Storytelling"],
+  ["การเตรียมสไลด์|Slides","การออกเสียง|Delivery","ภาษากาย|Body language","ความชัดเจน|Clarity","การฟัง|Listening","การสื่อสาร|Communication","การฝึกพูด|Practice"]
+];
 const habits = [
-  "อ่านหนังสือ|Academic study",
-  "ไซเบอร์หรือฟิสิกส์|Cybersecurity or physics",
-  "ฝึกภาษา|Language practice",
-  "เคลื่อนไหวร่างกาย|Physical activity",
-  "อาหารและการดูแลตัวเอง|Nourishment & self-care",
-  "จดค่าใช้จ่าย|Expense tracking",
-  "ทบทวนวันนี้|Daily reflection",
-  "พักผ่อนเพียงพอ|Adequate rest",
+ "เรียนรู้สิ่งใหม่|Learn something","ทำโปรเจกต์เล็ก ๆ|Make something",
+ "ฝึกสื่อสาร|Practice communication","ขยับร่างกาย|Move regularly",
+ "ดูแลตัวเอง|Self-care","เช็กงบรายวัน|Check budget",
+ "ทบทวนวันนี้|Daily reflection","พักผ่อนให้เพียงพอ|Rest well"
 ];
 import { roadmap } from "./milestones.js";
 const actions = [
-  [
-    "ทบทวนบทเรียนหนึ่งหน้า|Review one page of notes",
-    "ทำโจทย์หนึ่งข้อ|Solve one practice question",
-    "สรุปสิ่งที่เรียนสัปดาห์นี้|Summarize this week’s lessons",
-  ],
-  [
-    "ทบทวนแนวคิดหนึ่งเรื่อง|Review one concept",
-    "ตอบคำถามทบทวน 3 ข้อ|Answer three review questions",
-    "จดสิ่งที่เรียนจากแล็บที่อนุญาต|Summarize an authorized lab",
-  ],
-  [
-    "ฝึกออกเสียง 5 คำ|Pronounce five words",
-    "ฟังและพูดตาม 3 ประโยค|Listen and repeat three sentences",
-    "พูดแนะนำตัว|Practice a short introduction",
-  ],
-  [
-    "เดินหรือยืดเหยียดตามสบาย|Walk or stretch at your own pace",
-    "จดระดับพลังงาน|Record energy levels",
-    "พักและฟื้นตัว|Rest and recover",
-  ],
-  [
-    "ตรวจค่าใช้จ่ายสัปดาห์นี้|Check this week’s expenses",
-    "ทบทวนยอดออม|Check savings",
-    "ทบทวนสัปดาห์และงบประมาณ|Reflect on the week and budget",
-  ],
-  [
-    "เลือกสถานที่หนึ่งแห่ง|Pick one place to visit",
-    "เช็กราคาที่พัก|Compare accommodation costs",
-    "ตรวจงบเดินทาง|Review trip budget",
-  ],
-  [
-    "อ่านบทนำ|Read an introduction",
-    "วาดแผนภาพหนึ่งรูป|Draw a diagram",
-    "เขียนคำถามหนึ่งข้อ|Write one question",
-  ],
+ ["อ่านบทความสร้างสรรค์|Read a creative article","จดสิ่งที่ได้เรียนรู้|Capture a takeaway","ลองทักษะใหม่|Try a new skill"],
+ ["วางแผนงานสั้น ๆ|Plan a mini project","ปรับปรุงงานตัวอย่าง|Refine a sample","บันทึกสิ่งที่ทดลอง|Record an experiment"],
+ ["เขียนย่อหน้าสั้น ๆ|Write a short paragraph","ฝึกเล่าเรื่อง|Practice storytelling","เตรียมสไลด์สั้น ๆ|Prepare short slides"],
+ ["เดินหรือยืดเหยียด|Walk or stretch","จดระดับพลังงาน|Note energy levels","พักฟื้นและดูแลตัวเอง|Rest and recover"],
+ ["เช็กการใช้จ่าย|Check spending","ทบทวนงบรายเดือน|Review monthly budget","วางแผนเงินสำรอง|Plan an emergency buffer"],
+ ["ค้นหาทริปวันหยุด|Explore weekend trips","เทียบค่าเดินทาง|Compare transport costs","จัดลิสต์สถานที่|Make a place shortlist"],
+ ["ลองไอเดียใหม่|Try an idea","วาดสเก็ตช์|Make a sketch","เขียนบันทึกงานอดิเรก|Log a hobby"]
 ];
 // Keep the original two template IDs so old records, edits and checks remain valid.
 export const pairs = [
@@ -195,7 +109,7 @@ export function monthlySavingsTask(i) {
     date: days[i],
     cat: 4,
     title:
-      "ออมเงินตามเป้ารายเดือนและบันทึกยอดจริง|Save monthly target and record actual amount",
+      "จัดสรรงบรายเดือนและบันทึกยอดจริง|Set aside a monthly budget and record actual amount",
     minutes: 10,
     priority: "high",
     status: "open",
@@ -205,13 +119,13 @@ export function monthlySavingsTask(i) {
 // Daily study sessions progress through a topic in short concrete steps.
 const studySteps = {
   0: [
-    "อ่านสไลด์หรือบทเรียนวิชาที่เรียนล่าสุด 2 หน้า แล้วสรุป 3 ประเด็น|Read 2 pages from your latest class and summarize 3 points",
-    "ทบทวนจากความจำโดยไม่เปิดโน้ต แล้วตรวจจุดที่ลืม|Recall the lesson without notes, then check gaps",
-    "ทำโจทย์หรือแบบฝึกหัด 1–2 ข้อ แล้วตรวจคำตอบ|Solve 1–2 practice questions and check answers",
-    "ทำงานที่ใกล้กำหนดส่งหนึ่งส่วน หรือจัดลำดับงานค้าง|Complete one small part of the next assignment or prioritize pending work",
-    "ทำแฟลชการ์ด 5 ใบจากหัวข้อที่เข้าใจยาก|Make 5 flashcards on a difficult topic",
-    "ลองตอบคำถามสอบจำลอง 3 ข้อและทบทวนข้อผิดพลาด|Answer 3 mock questions and review mistakes",
-    "ทบทวน 3 ประเด็นประจำสัปดาห์และวางแผนบทถัดไป|Review 3 weekly takeaways and plan the next lesson",
+    "อ่านบทความสร้างสรรค์ 2 หน้าและสรุป 3 ข้อ|Read 2 pages of a creative article and note 3 ideas",
+    "ทบทวนไอเดียจากความจำ|Recall your ideas without notes",
+    "ฝึกทักษะใหม่ 1–2 แบบ|Try 1–2 small creative exercises",
+    "ลงมือทำชิ้นงานเล็กหนึ่งส่วน|Make one small part of a creative project",
+    "จดแนวคิดน่าสนใจ 5 ข้อ|Capture 5 interesting ideas",
+    "ลองทำแบบฝึกหัดสนุก 3 ข้อ|Try 3 fun exercises",
+    "ทบทวนสิ่งที่เรียนรู้และวางแผนสัปดาห์หน้า|Reflect and plan next week",
   ],
   1: [
     "อ่านหัวข้อย่อยหนึ่งเรื่องและจดคำสำคัญ 3 คำ|Read one subtopic and note 3 key terms",
@@ -219,16 +133,16 @@ const studySteps = {
     "เปรียบเทียบแนวคิดหรือมาตรการป้องกัน 2 แบบ|Compare two concepts or defensive controls",
     "ตอบคำถามทบทวน 3 ข้อและจดข้อที่ยังไม่แน่ใจ|Answer 3 review questions and note uncertainties",
     "วาดแผนภาพหรือสรุปขั้นตอนของแนวคิดหนึ่งเรื่อง|Sketch a diagram or summarize one concept",
-    "ฝึกแล็บขนาดเล็กในระบบที่ได้รับอนุญาตหรือทบทวนกรณีศึกษา|Try a small authorized lab or review a case study",
-    "ทบทวนแฟลชการ์ด 5 ใบและเลือกจุดที่ต้องอ่านต่อ|Review 5 flashcards and identify the next gap",
+    "ลองต้นแบบเล็ก ๆ หรือดูตัวอย่างงาน|Try a mini prototype or example",
+    "ทบทวนโน้ตและเลือกสิ่งที่จะทดลองต่อ|Review notes and choose the next experiment",
   ],
   6: [
     "อ่านหัวข้อย่อยหนึ่งเรื่องและจดนิยามสำคัญ|Read one subtopic and note key definitions",
     "วาดแผนภาพและอธิบายหลักการหนึ่งข้อ|Draw a diagram and explain one principle",
-    "ทบทวนสมการและความหมายของตัวแปร|Review an equation and what its variables mean",
-    "ลองทำโจทย์พื้นฐาน 1 ข้อและตรวจหน่วย|Solve one basic problem and check the units",
+    "ทบทวนขั้นตอนการสร้างชิ้นงาน|Review the steps for making something",
+    "ทดลองทำงานอดิเรกสั้น ๆ|Try a quick hobby exercise",
     "เขียนคำอธิบายด้วยภาษาของตัวเองพร้อมตัวอย่าง|Explain the concept in your own words with an example",
-    "ทำแบบฝึกหัดหรือทดลองจำลองขนาดเล็กหนึ่งเรื่อง|Try a short exercise or small simulation",
+    "ทำชิ้นงานตัวอย่างง่าย ๆ|Create a simple sample",
     "สรุปสิ่งที่เข้าใจ 3 ข้อและจดคำถาม 1 ข้อ|Review 3 takeaways and write one question",
   ],
 };
@@ -240,7 +154,7 @@ export function dailyTask(i, cat) {
     t.title = studySteps[cat][d];
     t.priority = "primary";
     t.minutes = d === 6 ? 5 : cat === 6 ? 15 : 20;
-    if (cat === 0) t.prefix = "GPA 4.00";
+    if (cat === 0) t.prefix = "Creative practice";
     if (cat === 1) {
       const cert = m < 4 ? 0 : m < 9 ? 1 : 2;
       const start = [0, 4, 9][cert],
@@ -267,12 +181,12 @@ export function dailyTask(i, cat) {
         ];
       if (level === 3 && t.prefix === physics[3][3] && d !== 6)
         t.title = [
-          "กำหนดโจทย์ย่อยของโครงงานควอนตัม|Define one small quantum project question",
-          "ร่างวงจรควอนตัมที่ต้องการทดลอง|Sketch a quantum circuit to test",
-          "ทบทวนเกตที่ใช้ในวงจรและอธิบายผลที่คาดไว้|Review the circuit gates and expected outcome",
-          "ทดลองวงจรขนาดเล็กด้วยตัวจำลองหรือแบบฝึกหัด|Try the small circuit in a simulator or exercise",
-          "เปรียบเทียบผลจำลองกับผลที่คาดไว้|Compare simulated and expected results",
-          "จดผลการทดลองและสิ่งที่จะปรับปรุง|Record results and one improvement",
+          เลือกไอเดียงานอดิเรกหนึ่งอย่าง|Choose one small hobby idea,
+          ร่างรูปแบบชิ้นงานตัวอย่าง|Sketch a sample project,
+          ทบทวนเครื่องมือและผลที่คาดหวัง|Review tools and expected results,
+          ทำต้นแบบขนาดเล็ก|Try a simple prototype,
+          เทียบผลกับไอเดียเริ่มต้น|Compare the result with the idea,
+          จดสิ่งที่ได้เรียนรู้และสิ่งที่จะปรับ|Record learning and one improvement,
         ][d];
     }
   }
@@ -374,7 +288,7 @@ export const readingGoal = () => ({
   cat: 7,
   target: 5,
   weight: 1,
-  aim: "อ่านหนังสือทั่วไปอย่างน้อย 5 เล่ม และใช้เวลาอ่านแบบไม่ดูหน้าจอ|Read at least 5 books and make time for screen-free reading",
+  aim: "อ่านหนังสือตัวอย่าง 5 เล่มและแบ่งเวลาพักจากหน้าจอ|Finish 5 sample books and take screen-free breaks",
 });
 export const readingTask = (i) => ({
   id: "reading27-" + i,
@@ -470,7 +384,7 @@ export function initial() {
     goals: names.slice(0, 7).map((title, cat) => ({
       title,
       cat,
-      target: [4, 3, null, null, 25000, 2, 104][cat],
+      target: [4, 3, 24, 120, 3000, 2, 36][cat],
       weight: 1,
     })),
     habits: habits.map((title, i) => ({ title, id: "h" + i })),
