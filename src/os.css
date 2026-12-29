@@ -2383,3 +2383,42 @@ body.dark .book-card {
 .archived-goals {margin-top:16px;padding-top:8px}
 .archived-goals summary {cursor:pointer;font-weight:600;padding:8px 0}
 @media(max-width:680px){.goal-actions{width:100%;padding-left:0}.goal-management-row>.grow{flex:1}}
+
+/* App-wide appearance. Goal-level colours remain independent of the global theme. */
+body[data-theme] {accent-color:var(--theme-accent)}
+body[data-theme] .brand .brandmark {background:var(--theme-brand);color:var(--theme-active-ink)}
+body[data-theme] nav .active, body[data-theme] nav .active:hover {background:var(--theme-active);color:var(--theme-active-ink)}
+body.dark[data-theme] nav .active,body.dark[data-theme] nav .active:hover {background:color-mix(in srgb,var(--theme-base) 28%,var(--sidebar));color:var(--ink)}
+body[data-theme] .primary,body[data-theme] .hero .primary {background:var(--lavender);color:var(--theme-button-ink)}
+body[data-theme] .primary:hover {background:var(--lavender-hover)}
+body[data-theme] .done .tick,body[data-theme] .checked {background:var(--lavender);border-color:var(--theme-accent);color:var(--theme-button-ink)}
+body[data-theme] .notification i {background:var(--theme-accent)}
+body[data-theme] .mini .calcell.chosen {background:var(--theme-active)}
+body[data-theme] .mini .calcell.chosen .daynum {color:var(--theme-active-ink)}
+body[data-theme] .tick {border-color:color-mix(in srgb,var(--theme-accent) 48%,var(--border))}
+body[data-theme] input[type=checkbox] {accent-color:var(--theme-accent)}
+body[data-theme] button:focus-visible,body[data-theme] select:focus-visible,body[data-theme] input:focus-visible,body[data-theme] textarea:focus-visible {outline:2px solid var(--theme-accent);outline-offset:3px}
+body[data-theme] .hero {background-color:var(--theme-hero-light);background-blend-mode:soft-light,normal}
+body[data-theme] .hero:before {background:linear-gradient(90deg,var(--theme-hero-light),color-mix(in srgb,var(--theme-hero-light) 55%,transparent) 55%,transparent)}
+body[data-theme] .hero h1,body[data-theme] .hero p,body[data-theme] .hero .eyebrow,body[data-theme] .hero .eyebrow svg {color:var(--theme-active-ink)}
+body.dark[data-theme] .hero:before {background:linear-gradient(90deg,var(--theme-hero-dark),color-mix(in srgb,var(--theme-hero-dark) 68%,transparent) 60%,transparent)}
+body.dark[data-theme] .hero h1,body.dark[data-theme] .hero p,body.dark[data-theme] .hero .eyebrow,body.dark[data-theme] .hero .eyebrow svg {color:#fff}
+body[data-theme=lavender] .hero {background-blend-mode:normal}
+body[data-theme=lavender]:not(.dark) .hero:before {background:linear-gradient(90deg,#f2e9ffdb,#e7dcfa75 52%,#e7dcfa0a)}
+.theme-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.theme-option {display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:18px;background:var(--paper);color:var(--ink);text-align:left;position:relative;cursor:pointer}
+.theme-option:hover {border-color:var(--theme-accent);opacity:1}
+.theme-option.selected {border-color:var(--theme-accent);box-shadow:0 0 0 1px var(--theme-accent)}
+.theme-mini {display:flex;gap:8px;height:74px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--swatch) 20%,white);border:1px solid color-mix(in srgb,var(--swatch) 45%,white)}
+.theme-mini>i {width:25%;background:color-mix(in srgb,var(--swatch) 55%,white);border-radius:6px}
+.theme-mini>span {flex:1;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.theme-mini b {grid-column:1/-1;background:var(--swatch);border-radius:5px}
+.theme-mini em {background:white;border-radius:5px;border:1px solid color-mix(in srgb,var(--swatch) 40%,white)}
+.theme-option-label {display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:14px;font-weight:600}
+.theme-option-label svg {color:var(--theme-accent);width:16px;height:16px}
+.theme-custom input[type=color] {height:30px;width:100%;padding:2px;cursor:pointer;border-radius:8px}
+.theme-current {display:inline-flex;gap:7px;align-items:center;font-weight:600;font-size:14px}
+.theme-current i {width:18px;height:18px;border-radius:50%;border:1px solid var(--border)}
+.appearance-intro,.appearance-mode {justify-content:space-between}
+.appearance-mode {border-top:1px solid var(--border);padding-top:16px;margin-top:8px}
+@media(max-width:680px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.theme-option{padding:9px}.theme-mini{height:61px}}
