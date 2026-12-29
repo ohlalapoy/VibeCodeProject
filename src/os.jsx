@@ -1,3 +1,4 @@
+import { themes, defaultTheme, loadTheme, storeTheme, themeTokens } from "./theme.js";
 import { activeGoals, goalActive, goalName, visibleTasks, visibleMilestones, visibleRecords, visibleHabits, habitCat, weightedProgress, createGoal, archiveGoal, moveGoal, deleteGoal, goalTypes } from "./goals.js";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -189,11 +190,13 @@ let s,
   revision = 0,
   home = index(),
   en = false,
-  dark = false;
+  dark = false,
+  appearance = {...defaultTheme};
 let db = () => "life-os-site-demo-2027-v1";
 try {
   en = localStorage.getItem("life-os-site-demo-language") !== "th";
   dark = localStorage.getItem("life-os-site-demo-dark") === "1";
+  appearance = loadTheme(localStorage);
 } catch {}
 const L = (x) =>
   typeof x === "string" && x.includes("|") ? x.split("|")[en ? 1 : 0] : x;
@@ -633,7 +636,7 @@ function BarLine({ p, color = "var(--lavender)" }) {
     </div>
   );
 }
-function Chart({ title, data, bar = false, target, color = "#B9ACF5" }) {
+function Chart({ title, data, bar = false, target, color = "var(--theme-accent)" }) {
   let C = bar ? BarChart : LineChart,
     A = bar ? Bar : Line;
   return (
@@ -653,7 +656,7 @@ function Chart({ title, data, bar = false, target, color = "#B9ACF5" }) {
             formatter={(x) => [num(x), L(title)]}
           />
           {target && (
-            <ReferenceLine y={target} stroke="#A699E9" strokeDasharray="5 4" />
+            <ReferenceLine y={target} stroke="var(--theme-accent)" strokeDasharray="5 4" />
           )}
           <A
             type="monotone"
@@ -1130,7 +1133,7 @@ function Dashboard() {
         ].map(([name, p, sub, val, I, dest], n) => (
           <button
             key={name}
-            style={{ "--c": ["#DED8FA", "#E9DDF7", "#DFE2F9"][n] }}
+            style={{ "--c": "var(--theme-pastel)" }}
             onClick={() => go(dest)}
           >
             <div className="metric-icon">
@@ -1146,7 +1149,7 @@ function Dashboard() {
             <Ring
               p={p}
               size={48}
-              color={["#A699E9", "#AF96D4", "#9E9ACD"][n]}
+              color="var(--theme-accent)"
             />
           </button>
         ))}
@@ -1979,7 +1982,7 @@ function HabitPage() {
                   gridRow: dow(j) + 1,
                   background: has(p)
                     ? p
-                      ? "color-mix(in srgb,#A699E9 " +
+                      ? "color-mix(in srgb,var(--theme-accent) " +
                         (20 + 0.8 * p) +
                         "%,var(--paper))"
                       : "#F5D5E1"
@@ -2257,9 +2260,41 @@ async function switchMode() {
   if (saving || !confirm(L("เริ่มข้อมูลตัวอย่างใหม่หรือไม่|Reset this demo to its fictional sample data?"))) return;
   pop = ""; i = 165; go(0); save(sampleData());
 }
+function selectTheme(value){
+  try { appearance=storeTheme(localStorage,value); }
+  catch { appearance=value; }
+  refresh();
+}
+function AppearanceSettings(){
+  const activeName=themes.find(t=>t.id===appearance.id)?.name||"กำหนดเอง|Custom";
+  return <Box title="รูปลักษณ์|Appearance" right={<button className="soft" onClick={()=>selectTheme(defaultTheme)}>{L("คืนค่าเริ่มต้น|Reset theme")}</button>}>
+    <div className="line wrap appearance-intro"><div><h3>{L("สีของแอป|Theme colour")}</h3><small>{L("เลือกสีที่ชอบ ระบบจะจดจำบนเบราว์เซอร์นี้|Choose a colour. Your selection is saved on this browser.")}</small></div><span className="theme-current"><i style={{background:appearance.color}}/>{L(activeName)}</span></div>
+    <div className="theme-grid" role="group" aria-label={L("สีธีม|Theme colours")}>
+      {themes.map(t=><button type="button" key={t.id} className={"theme-option "+(appearance.id===t.id?"selected":"")} aria-pressed={appearance.id===t.id} onClick={()=>selectTheme(t)} style={{"--swatch":t.color}}>
+        <span className="theme-mini" aria-hidden="true"><i/><span><b/><em/><em/></span></span>
+        <span className="theme-option-label"><span>{L(t.name)}</span>{appearance.id===t.id&&<Check/>}</span>
+      </button>)}
+      <label className={"theme-option theme-custom "+(appearance.id==="custom"?"selected":"")}>
+        <span className="theme-mini" style={{"--swatch":appearance.id==="custom"?appearance.color:"#B9ACF5"}} aria-hidden="true"><i/><span><b/><em/><em/></span></span>
+        <span className="theme-option-label">{L("กำหนดสีเอง|Custom colour")}{appearance.id==="custom"&&<Check/>}</span>
+        <input type="color" aria-label={L("เลือกสีเอง|Choose custom theme colour")} value={appearance.color} onChange={e=>selectTheme({id:"custom",color:e.target.value})}/>
+      </label>
+    </div>
+    <div className="line wrap appearance-mode"><div><h3>{L("โหมดการแสดงผล|Display mode")}</h3><small>{L("ใช้ร่วมกับสีธีมที่เลือก|Works with your chosen colour")}</small></div><div className="tabs" role="group" aria-label={L("โหมดการแสดงผล|Display mode")}>
+      <button type="button" className={!dark?"selected":""} aria-pressed={!dark} onClick={()=>setDarkMode(false)}><Sun/>{L("สว่าง|Light")}</button>
+      <button type="button" className={dark?"selected":""} aria-pressed={dark} onClick={()=>setDarkMode(true)}><Moon/>{L("มืด|Dark")}</button>
+    </div></div>
+  </Box>
+}
+function setDarkMode(value){
+  dark=!!value;
+  try{localStorage.setItem("life-os-site-demo-dark",dark?"1":"0")}catch{}
+  refresh();
+}
 function SettingsPage() {
   return (
     <>
+      <AppearanceSettings />
       <Box title="ข้อมูลส่วนตัว|Personal settings">
         <button className="soft" onClick={() => edit("prefs", s.prefs)}>
           {L("ชื่อเล่น|Preferred name")} · {s.prefs.title || "+"}
@@ -2689,6 +2724,8 @@ function App() {
   }, []);
   document.documentElement.lang = en ? "en" : "th";
   document.body.className = dark ? "dark" : "";
+  document.body.dataset.theme = appearance.id;
+  for(const [key,value] of Object.entries(themeTokens(appearance,dark))) document.body.style.setProperty(key,value);
   return (
     <div
       className={
@@ -2779,12 +2816,8 @@ function App() {
               {en ? "TH" : "EN"}
             </button>
             <button
-              aria-label="Theme"
-              onClick={() => {
-                dark = !dark;
-                refresh();
-                localStorage.setItem("life-os-site-demo-dark", dark ? "1" : "0");
-              }}
+              aria-label={L("สลับโหมดสว่างหรือมืด|Toggle light or dark mode")}
+              onClick={() => setDarkMode(!dark)}
             >
               {dark ? <Sun /> : <Moon />}
             </button>

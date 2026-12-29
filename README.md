@@ -72,6 +72,8 @@ Go to **Goals → Manage life areas** to add, edit, reorder, archive, restore, o
 
 Some workspace forms keep their original underlying schema (such as grade calculations, exam records and study logs) for compatibility with existing saves. Their public **default goals and example content are synthetic**; the tracker is a customizable template, not a promise that every form has been generalized.
 
+- **Appearance:** Settings → Appearance offers six colour presets (Lavender, Rose, Mint, Ocean, Peach, Slate), a custom colour picker, and independent Light/Dark modes. Colours apply to the application chrome, shared charts and progress indicators; goal-specific colours remain separate. Appearance is saved in browser localStorage without changing planner records.
+
 ## 🎨 Design system
 
 Soft lavender and pastel category cards, rounded surfaces and readable typography. Main accent `#B9ACF5`; background `#FAF9FD`; text `#252139`. Typography: Inter, Plus Jakarta Sans and Noto Sans Thai. Icons: Lucide.

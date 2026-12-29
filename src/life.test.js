@@ -233,3 +233,25 @@ dynamic=deleteGoal(dynamic,10);
 assert.equal(dynamic.log["custom-habit-0"],undefined);
 assert.equal(weightedProgress(dynamic, outcomes(dynamic,0))!=null,true);
 console.log("Dynamic goal creation, archive, restore, ordering, progress, deletion and persistence tests passed");
+
+// Appearance preferences are validated and isolated from planner data.
+const {themes,defaultTheme,normalizeTheme,loadTheme,storeTheme,themeTokens,contrast}=await import("./theme.js");
+const fakeStorage={value:null,getItem(){return this.value},setItem(_key,value){this.value=value}};
+assert.deepEqual(loadTheme(fakeStorage),defaultTheme);
+assert.equal(storeTheme(fakeStorage,{id:"rose"}).id,"rose");
+assert.equal(loadTheme(fakeStorage).color, themes[1].color);
+assert.deepEqual(normalizeTheme({id:"custom",color:"bad"}),defaultTheme);
+assert.equal(storeTheme(fakeStorage,{id:"custom",color:"#0066aa"}).color,"#0066AA");
+assert.equal(loadTheme(fakeStorage).id,"custom");
+for(const theme of [...themes,{id:"custom",color:"#000000"},{id:"custom",color:"#FFFFFF"}]){
+  for(const dark of [true,false]) {
+    const tokens=themeTokens(theme,dark);
+    assert.ok(Object.values(tokens).every(v=>/^#[0-9a-f]{6}$/i.test(v)));
+    assert.ok(tokens["--bg"]!==tokens["--ink"]);
+    assert.ok(contrast(tokens["--lavender"],tokens["--theme-button-ink"])>=4.5);
+    assert.ok(contrast(tokens["--theme-accent"],tokens["--paper"])>=4.5);
+    assert.ok(contrast(tokens["--theme-active"],tokens["--theme-active-ink"])>=4.5);
+  }
+  assert.notEqual(themeTokens(theme,false)["--bg"],themeTokens(theme,true)["--bg"]);
+}
+console.log("Theme presets, custom colour, persistence and dark/light tokens passed");
