@@ -49,18 +49,23 @@ This publicly shareable repository uses **fictional sample goals, tasks, milesto
 | ✨ Hobbies & Ideas | Try crafts, photography, and creative experiments |
 | 📚 Reading & Screen-Free Time | Read five example books and make time off-screen |
 
-Goal labels, targets, records and schedules can be adjusted in the app. The sample figures are **illustrative only**.
+Goal labels, targets, records and schedules can be adjusted in the app.
+
+### Dynamic Life Areas
+
+Go to **Goals → Manage life areas** to add, edit, reorder, archive, restore, or permanently delete a goal. The sidebar, dashboard, calendar, task filters and progress calculations follow the active goals automatically. New goals support numeric targets, manual percentages, checklist progress and habit-day targets. Existing specialized workspaces retain their own trackers. Archive keeps related records; delete removes associated data after confirmation. Export a JSON backup before deleting if you want to keep a copy.
+ The sample figures are **illustrative only**.
 
 ## 💜 Features
 
-- **Dashboard:** weighted annual outcome, daily progress, habit consistency, milestones and eight pastel goal cards.
+- **Dashboard:** weighted annual outcome, daily progress, habit consistency, milestones and customizable pastel goal cards.
 - **Daily focus:** generated 2027 tasks with completion, deferral, rescheduling and rest days.
 - **Calendar:** year, month, week and day views with filtering and drag-and-drop.
 - **Goal workspaces:** customizable goals plus specialized course, project-study, communication, wellness, budget, outing and hobby logs.
 - **Habit tracker, journal and reading:** daily habits, reflections, notes, attachments and books.
 - **Reports:** progress charts, activity metrics and export options.
 - **Local-first:** records persist in browser IndexedDB; JSON import/export is supported.
-- **Separate demo mode:** **Open demo** loads fictional completed tasks and budget examples in a different browser storage key.
+- **Demo-first:** opens with fictional, editable examples in a separate browser storage key. Settings → Reset demo restores the sample dataset after confirmation.
 - **Accessibility:** Thai/English interface, dark mode, responsive layout and quick search (`Ctrl/Cmd + K`).
 
 ### A note about specialized workspaces
@@ -117,7 +122,7 @@ VibeCodeProject/
 
 - The repository's default labels, targets, generated tasks, and milestones are **fictional**. The illustration is also fictional.
 - Personal records are stored **locally in your own browser** (IndexedDB). This repository does not sync them to GitHub.
-- **Settings → Open demo** uses a separate demo storage key, while **Exit demo** returns to personal storage.
+- This demo uses an isolated IndexedDB key. Older personal browser data is not opened automatically; export JSON from the old version and import intentionally if needed.
 - Existing browser data is **not automatically overwritten** when you update the source. Previously created local records can still include private goals.
 - JSON exports can contain sensitive notes and attachments. Keep backups outside the public repository.
 - Publishing source code publicly also exposes **past commits**. Updating current files does **not** remove content from Git history, forks, caches, existing deployments or screenshots. Review your commit history and published Pages before sharing.
@@ -132,4 +137,4 @@ VibeCodeProject/
 
 ## 🤖 Development note
 
-AI-assisted, single-user local-first experiment. The README image is an **illustration of a fictional demo**, not a captured screenshot. No explicit source-code license has been selected.
+AI-assisted, single-user local-first experiment. README images are provided for project demonstration. No explicit source-code license has been selected.

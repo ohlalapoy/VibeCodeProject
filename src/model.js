@@ -13,13 +13,13 @@ export const fields = {
   count: ["จำนวนทั้งหมด", "จำนวนที่ทำได้"],
 };
 export const titles = [
-  "🎓 GPA 4.00",
-  "🔐 Security Cert",
-  "🗣️ ภาษาใหม่ (ฝรั่งเศส, จีน)",
-  "💪 ลดน้ำหนัก 20 กก.",
-  "💰 ออมเดือนละ 25,000 บาท",
-  "✈️ เที่ยว 2 ประเทศ",
-  "⚛️ Quantum & Physics",
+  "🎨 Creative Learning",
+  "🧩 Digital Projects",
+  "💬 Communication Skills",
+  "🌿 Wellness",
+  "💰 Budgeting",
+  "🗺️ Weekend Adventures",
+  "✨ Hobbies & Ideas",
 ];
 export function fresh() {
   let goals = titles.map((name, i) => ({
@@ -31,7 +31,7 @@ export function fresh() {
     ],
     weight: 1,
     history: {
-      0: [[], [], [], ["", "", 20], {}, [2], []][i],
+      0: [[], [], [], ["", "", 5], {}, [2], []][i],
     },
   }));
   let tasks = [
@@ -59,11 +59,10 @@ export function values(g, i) {
     .reduce((a, [, v]) => Object.assign(a, v), []);
 }
 const ratio = (a, b) => (b > 0 ? Math.min(1, Math.max(0, a / b || 0)) : 0);
-export const monthlyTarget = 25000;
+export const monthlyTarget = 3000;
 export function migrate(s) {
   for (const g of s.goals) {
     if (g.type !== "cash") continue;
-    if (g.name === "💰 ปลดหนี้ + ออม 25k/เดือน") g.name = titles[4];
     if (g.monthly) continue;
     let last = 0,
       base = 0,
@@ -163,9 +162,9 @@ export function demo() {
         [3.8],
         [40, Math.floor(i / 7), true, false],
         [200, i * 0.6],
-        [80, 80 - i * 0.06 + Math.sin(i), 20],
-        { saved: (Number(days[i].slice(-2)) - 1) * 850 },
-        [2, "ญี่ปุ่น"],
+        [70, 70, 5],
+        { saved: (Number(days[i].slice(-2)) - 1) * 95 },
+        [2, "City park"],
         [50, Math.floor(i / 6)],
       ][j];
   });
@@ -175,3 +174,4 @@ export function demo() {
       .map((t) => t.id);
   return s;
 }
+

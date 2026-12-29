@@ -1,3 +1,4 @@
+import { activeGoals, goalActive, goalName, visibleTasks, visibleMilestones, visibleRecords, visibleHabits, habitCat, weightedProgress, createGoal, archiveGoal, moveGoal, deleteGoal, goalTypes } from "./goals.js";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { get, set } from "idb-keyval";
@@ -145,7 +146,17 @@ const accents = [
   "#A18BCF",
   "#B67E9F",
 ];
-const goalPage = (c) => (c === 7 ? 15 : c + 4);
+const goalPage = c => c >= 8 ? 100+c : c === 7 ? 15 : c+4;
+const pageGoal = n => n >= 108 ? n-100 : n === 15 ? 7 : n>=4 && n<=10 ? n-4 : null;
+const goalTitle = c => goalName(s,c);
+const goalIcon = c => ({target:Target,book:BookOpen,leaf:Leaf,sparkles:Sparkles,heart:HeartPulse,wallet:Wallet,plane:Plane,code:ShieldCheck,checklist:ListChecks}[s.goals[c]?.icon] || icons[goalPage(c)] || Target);
+const goalColor = c => s.goals[c]?.color || colors[c % colors.length] || colors[0];
+const goalAccent = c => s.goals[c]?.color || accents[c % accents.length] || accents[0];
+const pageTitle = n => pageGoal(n) == null ? pages[n] : goalTitle(pageGoal(n));
+const pageIcon = n => pageGoal(n) == null ? icons[n] : goalIcon(pageGoal(n));
+const navPages = () => [0,1,2,3,...activeGoals(s).map(g=>goalPage(g.cat)),11,12,13,14];
+const preferredCat = () => goalActive(s,pageGoal(page))?pageGoal(page):goalActive(s,filter)?filter:activeGoals(s)[0]?.cat;
+
 const now = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Bangkok" }).format(
     new Date(),
@@ -161,7 +172,7 @@ const uid = () => crypto.randomUUID(),
     has(n) ? num(n >= 100 ? 100 : Math.min(99, Math.round(n))) + "%" : "—",
   baht = (n) => (has(n) ? "฿" + num(n) : "—");
 let s,
-  i = index(),
+  i = 165,
   page = 0,
   tab = 0,
   view = 1,
@@ -172,17 +183,17 @@ let s,
   collapsed = false,
   mobile = false,
   refresh,
-  mode = false,
+  mode = true,
   error = "",
   saving = false,
   revision = 0,
   home = index(),
   en = false,
   dark = false;
-let db = () => (mode ? "life27-demo-public-v2" : "life27");
+let db = () => "life-os-site-demo-2027-v1";
 try {
-  en = localStorage.getItem("vision27-language") === "en";
-  dark = localStorage.getItem("life-dark") === "1";
+  en = localStorage.getItem("life-os-site-demo-language") !== "th";
+  dark = localStorage.getItem("life-os-site-demo-dark") === "1";
 } catch {}
 const L = (x) =>
   typeof x === "string" && x.includes("|") ? x.split("|")[en ? 1 : 0] : x;
@@ -240,8 +251,9 @@ const jump = (j) => {
     refresh();
   }
 };
-const todayTasks = () => s.tasks.filter((t) => t.date === days[i]);
+const todayTasks = () => visibleTasks(s).filter((t) => t.date === days[i]);
 const edit = (kind, row = {}, extra = {}) => {
+  if (["task","milestone"].includes(kind) && preferredCat()==null) { go(3); return alert(L("เพิ่มเป้าหมายก่อน|Create a goal first")); }
   if (!row.id && kind === "money" && !row.date)
     row = { ...row, date: days[mr()[0]] };
   pop = "";
@@ -252,14 +264,7 @@ const edit = (kind, row = {}, extra = {}) => {
       group: String(tab),
       status: "open",
       priority: "primary",
-      cat:
-        page === 15
-          ? 7
-          : page >= 4 && page <= 10
-            ? page - 4
-            : filter < 0
-              ? 0
-              : filter,
+      cat: kind === "habit" && pageGoal(page)==null ? undefined : preferredCat(),
       ...(kind === "book" ? { bookStatus: "wishlist", format: "paper" } : {}),
       ...row,
     },
@@ -313,15 +318,20 @@ function submit(k, r, extra) {
   if (r.end && r.end < (r.start || r.date) && k !== "plan")
     return alert(L("ตรวจสอบวันที่สิ้นสุด|Check the end date"));
   if (k === "goal") {
-    let a = [...s.goals];
-    a[r.cat] = r;
-    return save({ ...s, goals: a });
+    if (!r.title?.trim() || !Number.isFinite(+r.weight) || +r.weight<0) return alert(L("ตรวจสอบชื่อและน้ำหนักเป้าหมาย|Check the goal name and weight"));
+    if (r.cat>=8 && !Object.hasOwn(goalTypes,r.type)) return alert(L("เลือกรูปแบบ|Select a tracking type"));
+    if (r.cat>=8 && ["numeric","habit"].includes(r.type) && !(+r.target>0)) return alert(L("เป้าหมายต้องมากกว่า 0|Target must be positive"));
+    if (r.cat>=s.goals.length) return save(createGoal(s,{...r,title:r.title.trim()}));
+    let a = [...s.goals]; a[r.cat] = {...s.goals[r.cat],...r,title:r.title.trim()};
+    return save({ ...s, goals:a });
   }
+  if (["task","milestone","goalProgress","goalNote"].includes(k) && !goalActive(s,r.cat)) return alert(L("เลือกเป้าหมายที่ใช้งานอยู่|Choose an active goal"));
+  if (k === "goalProgress" && (!has(r.value) || !Number.isFinite(+r.value) || +r.value<0 || (s.goals[r.cat].type==="percentage" && +r.value>100))) return alert(L("ตรวจสอบค่าความคืบหน้า|Check the progress value"));
   if (k === "prefs") return save({ ...s, prefs: { ...s.prefs, ...r } });
   if (k === "plan") return save({ ...s, plans: { ...s.plans, [tab]: r } });
   if (k === "period") {
     let tasks = s.tasks.map((t) =>
-      t.date >= r.date && t.date <= r.end && t.status !== "done"
+      goalActive(s,t.cat) && t.date >= r.date && t.date <= r.end && t.status !== "done"
         ? r.mode === "light" && t.priority !== "optional"
           ? { ...t, minutes: Math.min(5, t.minutes || 5) }
           : { ...t, status: "rest" }
@@ -716,9 +726,9 @@ function Box({ title, right, children }) {
   );
 }
 function Badge({ c }) {
-  let I = icons[goalPage(c)];
+  let I = goalIcon(c);
   return (
-    <span className="badge" style={{ "--c": colors[c] }}>
+    <span className="badge" style={{ "--c": goalColor(c) }}>
       <I />
     </span>
   );
@@ -788,7 +798,7 @@ function TaskList({ list = todayTasks(), limit = 100 }) {
             e.dataTransfer.setData("text/plain", t.id);
             e.dataTransfer.effectAllowed = "move";
           }}
-          style={{ "--c": colors[t.cat] }}
+          style={{ "--c": goalColor(t.cat) }}
         >
           <button
             aria-label={L("ทำเสร็จ|Complete")}
@@ -827,10 +837,10 @@ function TaskList({ list = todayTasks(), limit = 100 }) {
           </button>
           <button
             className="tag"
-            style={{ "--c": colors[t.cat] }}
+            style={{ "--c": goalColor(t.cat) }}
             onClick={() => go(goalPage(t.cat))}
           >
-            {L(names[t.cat])}
+            {L(goalTitle(t.cat))}
           </button>
           <TaskMenu t={t} />
         </div>
@@ -843,26 +853,69 @@ function TaskList({ list = todayTasks(), limit = 100 }) {
     </>
   );
 }
+function newGoal(){
+  edit("goal",{cat:s.goals.length,title:"",aim:"",custom:true,target:10,weight:1,type:"numeric",color:"#DED8FA",icon:"target"});
+}
+function updateGoalState(next,c){
+  if (!goalActive(next,c) && pageGoal(page)===c) { page=3; tab=quarter(i); }
+  if (!goalActive(next,filter)) filter=-1;
+  save(next);
+}
+function GoalManager(){
+  const goals=activeGoals(s), archived=s.goals.filter(g=>g.archived&&!g.deleted);
+  const trash=g=>{if(confirm(L("ลบเป้าหมายและงาน หมุดหมาย นิสัย และบันทึกที่เกี่ยวข้องอย่างถาวรหรือไม่?|Permanently delete this goal and its related tasks, milestones, habits and records? Export a backup first if needed."))) updateGoalState(deleteGoal(s,g.cat),g.cat);};
+  return <Box title="จัดการเป้าหมาย|Manage life areas" right={<button className="primary" onClick={newGoal}><Plus/>{L("เพิ่มเป้าหมาย|Add goal")}</button>}>
+    {!goals.length&&<p>{L("ยังไม่มีเป้าหมาย เพิ่มเป้าหมายแรกของคุณ|No active goals. Add your first goal.")}</p>}
+    <div className="goal-management">{goals.map((g,n)=><div key={g.cat} className="goal-management-row">
+      <Badge c={g.cat}/><button className="grow goalname" onClick={()=>go(goalPage(g.cat))}>{label(g)}</button>
+      <span className="goal-actions">
+        <button disabled={n===0} title={L("เลื่อนขึ้น|Move up")} aria-label={L("เลื่อนขึ้น|Move up")} onClick={()=>save(moveGoal(s,g.cat,-1))}>↑</button>
+        <button disabled={n===goals.length-1} title={L("เลื่อนลง|Move down")} aria-label={L("เลื่อนลง|Move down")} onClick={()=>save(moveGoal(s,g.cat,1))}>↓</button>
+        <button onClick={()=>edit("goal",g)}><Pencil/>{L("แก้ไข|Edit")}</button>
+        <button onClick={()=>updateGoalState(archiveGoal(s,g.cat),g.cat)}>{L("ซ่อน|Archive")}</button>
+        <button className="danger-text" onClick={()=>trash(g)}><Trash2/>{L("ลบ|Delete")}</button>
+      </span>
+    </div>)}</div>
+    {archived.length>0&&<details className="archived-goals"><summary>{L("เป้าหมายที่ซ่อน|Archived goals")} ({archived.length})</summary>{archived.map(g=><div className="goal-management-row" key={g.cat}><Badge c={g.cat}/><span className="grow">{label(g)}</span><button onClick={()=>save(archiveGoal(s,g.cat,false))}>{L("คืนค่า|Restore")}</button><button className="danger-text" onClick={()=>trash(g)}><Trash2/>{L("ลบ|Delete")}</button></div>)}</details>}
+  </Box>
+}
+function CustomHub({cat}){
+  const g=s.goals[cat], value=outcomes(s,i)[cat];
+  if(!goalActive(s,cat))return <GoalManager/>;
+  const tasks=visibleTasks(s).filter(t=>t.cat===cat);
+  const milestones=visibleMilestones(s).filter(t=>t.cat===cat);
+  const logs=visibleRecords(s).filter(r=>r.cat===cat&&r.kind==="goalProgress").sort((a,b)=>b.date.localeCompare(a.date));
+  return <>
+    <section className="line"><div><h2>{label(g)}</h2><p>{g.aim}</p><small>{L(goalTypes[g.type])}</small></div><button onClick={()=>edit("goal",g)}><Pencil/>{L("แก้ไขเป้าหมาย|Edit goal")}</button></section>
+    <section className="line wrap"><Ring p={value} size={90} color={goalAccent(cat)}/><div className="grow"><h3>{L("ความคืบหน้า|Progress")}</h3><strong>{pct(value)}</strong><BarLine p={value} color={goalColor(cat)}/></div>
+      {["numeric","percentage"].includes(g.type)&&<button className="primary" onClick={()=>edit("goalProgress",{cat})}><Plus/>{L("บันทึกความคืบหน้า|Log progress")}</button>}
+    </section>
+    {["numeric","percentage"].includes(g.type)&&<Box title="ประวัติความคืบหน้า|Progress history"><Chart title="ความคืบหน้า|Progress" data={[...logs].reverse().map(r=>({name:fmt(days.indexOf(r.date)),v:r.value}))} target={g.type==="percentage"?100:g.target}/><Records k="goalProgress" list={logs} add={false}/></Box>}
+    {g.type==="habit"&&<Box title="นิสัยประจำวัน|Daily habits" right={<Add k="habit" row={{cat}}/>}><Habits compact cat={cat}/>{!visibleHabits(s).some(h=>habitCat(h)===cat)&&<Empty/>}</Box>}
+    <Box title="งาน|Tasks" right={<Add k="task" row={{cat}}/>}><TaskList list={tasks} limit={20}/></Box>
+    <Box title="หมุดหมาย|Milestones" right={<Add k="milestone" row={{cat}}/>}><Milestones list={milestones}/></Box>
+    <Box title="บันทึก|Notes" right={<Add k="goalNote" row={{cat}}/>}><Records k="goalNote" list={visibleRecords(s).filter(r=>r.kind==="goalNote"&&r.cat===cat)} add={false}/></Box>
+  </>
+}
 function GoalCards() {
   const values = outcomes(s, i);
   return (
     <div className="goalgrid">
-      {s.goals.map((g, c) => {
+      {activeGoals(s).map((g) => {
+        const c=g.cat;
         let p = values[c],
-          a = taskRate(s.tasks.filter((t) => t.cat === c && t.date <= days[i]));
+          a = taskRate(visibleTasks(s).filter((t) => t.cat === c && t.date <= days[i]));
         return (
           <section
             key={c}
             className="goalcard"
-            style={{ "--c": colors[c], "--accent": accents[c] }}
+            style={{ "--c": goalColor(c), "--accent": goalAccent(c) }}
           >
             <div className="goalcard-main">
               <Badge c={c} />
               <div className="goalcard-copy">
                 <button className="goalname" onClick={() => go(goalPage(c))}>
-                  {c === 4 && !g.custom && g.title === names[4]
-                    ? L("งบรายเดือน|Monthly Budget")
-                    : label(g)}
+                  {label(g)}
                 </button>
                 <small title={g.aim ? L(g.aim) : undefined}>
                   {g.aim
@@ -876,10 +929,10 @@ function GoalCards() {
                         L("ธรรมชาติ · เมือง|Nature · City"),
                         num(g.target) + " h",
                         num(g.target) + " " + L("เล่ม / ปี|books / year"),
-                      ][c]}
+                      ][c] || (g.type==="numeric" ? num(g.target)+" "+(g.unit||"") : L(goalTypes[g.type]||"เป้าหมาย|Goal"))}
                 </small>
               </div>
-              <Ring p={p} size={50} color={accents[c]} />
+              <Ring p={p} size={50} color={goalAccent(c)} />
             </div>
             <div className="goalcard-footer">
               <small>
@@ -921,8 +974,8 @@ function Milestones({ list, limit = 100 }) {
     </>
   );
 }
-function Habits({ compact = false }) {
-  let a = s.habits.filter((h) => !h.archive);
+function Habits({ compact = false, cat }) {
+  let a = visibleHabits(s).filter(h=>!h.archive&&(cat==null||habitCat(h)===cat));
   return (
     <>
       {a.map((h) => {
@@ -973,22 +1026,22 @@ function trends() {
         data={f.monthly.map((_, m) => ({
           name: mname(m),
           v: taskRate(
-            s.tasks.filter((t) => t.date <= days[i] && within(mr(m))(t)),
+            visibleTasks(s).filter((t) => t.date <= days[i] && within(mr(m))(t)),
           ),
         }))}
       />
-      <Chart
+      {goalActive(s,4) && <Chart
         bar
         title="เงินออมรายเดือน (฿)|Monthly savings (฿)"
         color="#F9D98B"
         target={s.goals[4].target}
         data={f.monthly.map((r, m) => ({ name: mname(m), v: r.saved ?? null }))}
-      />
+      />}
     </div>
   );
 }
 function NextEvents({ j }) {
-  let events = s.records.filter(
+  let events = visibleRecords(s).filter(
     (x) =>
       x.due === days[j] &&
       !x.done &&
@@ -1011,21 +1064,14 @@ function Dashboard() {
           t.priority !== "optional",
       ) || today.find((t) => t.status === "open"),
     d = taskRate(today),
-    a = s.tasks.filter((t) => t.date <= days[i]),
-    w = taskRate(s.tasks.filter(within(wr()))),
-    m = s.milestones.filter(within(mr())),
+    a = visibleTasks(s).filter((t) => t.date <= days[i]),
+    w = taskRate(visibleTasks(s).filter(within(wr()))),
+    m = visibleMilestones(s).filter(within(mr())),
     mp = rate(m.filter((x) => x.done).length, m.length),
     h = consistency(s, dates.slice(0, i + 1));
-  const result = outcomes(s, i),
-    weights = sum(s.goals, "weight");
-  const yearProgress =
-    weights && result.some(has)
-      ? result.reduce(
-          (total, p, c) => total + (p || 0) * s.goals[c].weight,
-          0,
-        ) / weights
-      : null;
-  let events = s.records
+  const result = outcomes(s,i);
+  const yearProgress = weightedProgress(s,result);
+  let events = visibleRecords(s)
     .filter((r) => r.due >= days[i] && !r.done)
     .sort((a, b) => a.due.localeCompare(b.due));
   return (
@@ -1165,7 +1211,7 @@ function Dashboard() {
             ))}
             <Milestones
               limit={3}
-              list={s.milestones
+              list={visibleMilestones(s)
                 .filter((x) => !x.done && x.date >= days[i])
                 .sort((a, b) => a.date.localeCompare(b.date))}
             />
@@ -1176,7 +1222,7 @@ function Dashboard() {
       <Box title="ความสำเร็จล่าสุด|Recent achievements">
         {[
           ...a.filter((t) => t.status === "done"),
-          ...s.milestones.filter((r) => r.done && r.date <= days[i]),
+          ...visibleMilestones(s).filter((r) => r.done && r.date <= days[i]),
         ]
           .sort((a, b) => b.date.localeCompare(a.date))
           .slice(0, 5)
@@ -1186,7 +1232,7 @@ function Dashboard() {
             </p>
           ))}
         {!a.some((t) => t.status === "done") &&
-          !s.milestones.some((x) => x.done) && <Empty />}
+          !visibleMilestones(s).some((x) => x.done) && <Empty />}
       </Box>
     </>
   );
@@ -1201,7 +1247,7 @@ function Grid({ m, mini = false, habit = false, dashboard = false }) {
         <small key={j}>{fmt(j, { weekday: "short" })}</small>
       ))}
       {list.map((j, n) => {
-        let a = s.tasks.filter(
+        let a = visibleTasks(s).filter(
             (t) => t.date === days[j] && (dashboard || matches(t)),
           ),
           v = habit ? consistency(s, [j]) : taskRate(a);
@@ -1232,7 +1278,7 @@ function Grid({ m, mini = false, habit = false, dashboard = false }) {
               {n + 1}
               {habit && <small>{pct(v)}</small>}
               {!habit &&
-                s.records.some((x) => x.due === days[j] && !x.done) && (
+                visibleRecords(s).some((x) => x.due === days[j] && !x.done) && (
                   <span className="deadline">•</span>
                 )}
               {mini && (
@@ -1241,7 +1287,7 @@ function Grid({ m, mini = false, habit = false, dashboard = false }) {
                     <i
                       key={t.id}
                       style={{
-                        background: accents[t.cat],
+                        background: goalAccent(t.cat),
                         opacity: t.status === "done" ? 0.35 : 1,
                       }}
                     />
@@ -1300,19 +1346,19 @@ function EventCard({ t }) {
         e.dataTransfer.setData("text/plain", t.id);
         e.dataTransfer.effectAllowed = "move";
       }}
-      style={{ "--c": colors[t.cat] }}
+      style={{ "--c": goalColor(t.cat) }}
       onClick={() => edit("task", t)}
       title={(t.prefix ? L(t.prefix) + " · " : "") + label(t)}
     >
       {t.status === "done" ? "✓ " : ""}
       {t.time ? t.time + " " : ""}
-      {L(names[t.cat])}
+      {L(goalTitle(t.cat))}
       <span>{label(t)}</span>
     </button>
   );
 }
 function Calendar() {
-  let list = s.tasks.filter(matches);
+  let list = visibleTasks(s).filter(matches);
   function step(n) {
     jump(
       view === 1
@@ -1340,9 +1386,9 @@ function Calendar() {
           }}
         >
           <option value="-1">{L("ทุกเป้าหมาย|All goals")}</option>
-          {names.map((x, c) => (
-            <option key={x} value={c}>
-              {L(x)}
+          {activeGoals(s).map(g => (
+            <option key={g.cat} value={g.cat}>
+              {label(g)}
             </option>
           ))}
         </select>
@@ -1453,10 +1499,10 @@ function Calendar() {
         ))
       )}
       <div className="flex flex-wrap gap-3">
-        {names.map((x, n) => (
-          <small key={n}>
-            <i style={{ background: colors[n] }} />
-            {L(x)}
+        {activeGoals(s).map(g => (
+          <small key={g.cat}>
+            <i style={{ background: goalColor(g.cat) }} />
+            {label(g)}
           </small>
         ))}
       </div>
@@ -1466,7 +1512,7 @@ function Calendar() {
 function Records({ k, group = false, list, add = true }) {
   let a =
     list ||
-    s.records
+    visibleRecords(s)
       .filter((x) => x.kind === k && (!group || +x.group === tab))
       .sort((a, b) => b.date.localeCompare(a.date));
   return (
@@ -1580,7 +1626,7 @@ function Hub() {
           <small>
             {L("งานตามแผน|Planned actions")}{" "}
             {pct(
-              taskRate(s.tasks.filter((t) => t.cat === c && t.date <= days[i])),
+              taskRate(visibleTasks(s).filter((t) => t.cat === c && t.date <= days[i])),
             )}{" "}
             · {L("ผลลัพธ์|Outcome")} {pct(p)}
           </small>
@@ -1595,7 +1641,7 @@ function Hub() {
           <Stats
             items={[
               ["GPA", num(gpa(a))],
-              ["เป้าหมาย|Target", "4.00"],
+              ["เป้าหมาย|Target", num(g.target)],
               ["เวลาเรียน|Study time", hours(rows(s, "study", i))],
               ["หน่วยกิต|Credits", sum(a, "credit")],
             ]}
@@ -1606,7 +1652,7 @@ function Hub() {
               name: r.title,
               v: gpa(a.slice(0, j + 1)),
             }))}
-            target={4}
+            target={g.target}
           />
           <div className="two">
             <Records k="semester" />
@@ -1640,9 +1686,9 @@ function Hub() {
               {plan.objective ||
                 L(
                   [
-                    "เรียนรู้พื้นฐานและประเมินความพร้อมสอบ|Build fundamentals and assess readiness",
-                    "ทบทวนการบริหารความเสี่ยงทั้งแปดด้าน|Review all eight domains",
-                    "ฝึกและเขียนรายงานในระบบที่ได้รับอนุญาต|Practice and report in authorized environments",
+                    "เลือกขอบเขตและวางแผนโปรเจกต์|Define the scope and plan a project",
+                    "สร้างต้นแบบและขอความคิดเห็น|Build a prototype and collect feedback",
+                    "จัดทำสื่อสาธิตและสรุปบทเรียน|Prepare a demo and summarize lessons",
                   ][tab],
                 )}
             </p>
@@ -1651,13 +1697,13 @@ function Hub() {
             </p>
             <small>
               {L(
-                "ฝึกเฉพาะในระบบที่ได้รับอนุญาตเท่านั้น|Only practice in authorized environments.",
+                "ข้อมูลเป็นตัวอย่างสมมติ|All records shown are fictional samples.",
               )}
             </small>
             {tab === 1 && (
               <p>
                 {L(
-                  "สอบผ่านและได้รับการรับรองเป็นคนละสถานะ ตรวจสอบข้อกำหนดประสบการณ์กับ ISC2|Passing the exam is separate from certification. Verify experience requirements with ISC2.",
+                  "ตรวจความพร้อมก่อนแชร์โปรเจกต์|Review readiness before sharing the project.",
                 )}
               </p>
             )}
@@ -1669,8 +1715,8 @@ function Hub() {
                 "ความพร้อม|Readiness",
                 pct(study.filter((x) => has(x.ready)).at(-1)?.ready),
               ],
-              ["สอบผ่าน|Passed", exam?.result === "pass" ? "✓" : "—"],
-              ["รับรองแล้ว|Certified", exam?.certified ? "✓" : "—"],
+              ["เสร็จแล้ว|Completed", exam?.result === "pass" ? "✓" : "—"],
+              ["ตรวจแล้ว|Reviewed", exam?.certified ? "✓" : "—"],
             ]}
           />
           <div className="two">
@@ -1777,7 +1823,7 @@ function Hub() {
               )}
             </p>
             <TaskList
-              list={s.tasks
+              list={visibleTasks(s)
                 .filter((t) => t.cat === 4 && t.repeat === "monthend")
                 .sort((a, b) => a.date.localeCompare(b.date))}
               limit={12}
@@ -1877,7 +1923,7 @@ function Hub() {
       <div className="two">
         <Box title="งานสัปดาห์นี้|This week" right={<Add k="task" />}>
           <TaskList
-            list={s.tasks.filter((t) => t.cat === c && within(wr())(t))}
+            list={visibleTasks(s).filter((t) => t.cat === c && within(wr())(t))}
           />
         </Box>
         <Box
@@ -1885,7 +1931,7 @@ function Hub() {
           right={<Add k="milestone" />}
         >
           <Milestones
-            list={s.milestones.filter((t) => t.cat === c && within(mr())(t))}
+            list={visibleMilestones(s).filter((t) => t.cat === c && within(mr())(t))}
           />
         </Box>
       </div>
@@ -1905,7 +1951,7 @@ function HabitPage() {
       <div className="two">
         <Box title="กิจวัตรประจำวัน|Daily habits" right={<Add k="habit" />}>
           <Habits />
-          {s.habits
+          {visibleHabits(s)
             .filter((h) => h.archive)
             .map((h) => (
               <button
@@ -1966,9 +2012,9 @@ function Reports() {
           ? dates.filter((j) => quarter(j) === quarter(i))
           : dates,
     last = range.at(-1),
-    tasks = s.tasks.filter(within(range)),
-    ms = s.milestones.filter(within(range)),
-    records = s.records.filter(within(range)),
+    tasks = visibleTasks(s).filter(within(range)),
+    ms = visibleMilestones(s).filter(within(range)),
+    records = visibleRecords(s).filter(within(range)),
     a = (k) => records.filter((r) => r.kind === k),
     title =
       tab === 0
@@ -1988,13 +2034,13 @@ function Reports() {
     ["นิสัย|Habits", pct(consistency(s, range))],
     ["GPA", num(gpa(a("course")))],
     [
-      "สอบผ่าน|Passed exams",
+      "โปรเจกต์ที่เสร็จ|Completed projects",
       a("exam")
         .filter((x) => x.result === "pass")
         .map((x) => certs[x.group])
         .join(", ") || "—",
     ],
-    ["เตรียมสอบ|Exam study", hours(a("cyber"))],
+    ["เตรียมโปรเจกต์|Project practice", hours(a("cyber"))],
     ...langs.map((x, n) => [
       x,
       hours(a("language").filter((r) => +r.group === n)),
@@ -2016,19 +2062,17 @@ function Reports() {
         .map((x) => L(places[x.group]))
         .join(", ") || "—",
     ],
-    ["ฟิสิกส์|Physics", hours(a("physics"))],
+    ["งานอดิเรก|Hobbies", hours(a("physics"))],
     ["หนังสือที่อ่านจบ|Books finished", booksFinished(a("book"))],
   ];
-  let results = outcomes(s, last),
-    weights = sum(s.goals, "weight");
-  let score =
-    weights && results.some(has)
-      ? results.reduce((n, p, c) => n + (p || 0) * s.goals[c].weight, 0) /
-        weights
-      : null;
+  const statCats=[null,null,null,0,1,1,2,2,4,4,5,6,7];
+  data=data.filter((_,n)=>statCats[n]==null||goalActive(s,statCats[n]));
+  let results = outcomes(s,last);
+  data.push(...activeGoals(s).filter(g=>g.cat>=8).map(g=>[label(g),pct(results[g.cat])]));
+  let score=weightedProgress(s,results);
   let best = Array.from({ length: 12 }, (_, m) => ({
     m,
-    p: taskRate(s.tasks.filter(within(mr(m)))),
+    p: taskRate(visibleTasks(s).filter(within(mr(m)))),
   }))
     .filter((x) => x.p != null)
     .sort((a, b) => b.p - a.p)[0];
@@ -2077,16 +2121,16 @@ function Reports() {
             "ผลลัพธ์ถ่วงน้ำหนัก · ยังไม่มีข้อมูลจะแสดง — และยังไม่ให้คะแนน|Weighted outcomes · missing results show — and earn no credit.",
           )}
         </small>
-        {results.map((p, c) => (
+        {activeGoals(s).map(({cat:c}) => {const p=results[c];return (
           <div key={c} className="task">
             <Badge c={c} />
             <div className="grow">
               {label(s.goals[c])}
-              <BarLine p={p} color={colors[c]} />
+              <BarLine p={p} color={goalColor(c)} />
             </div>
             {pct(p)}
           </div>
-        ))}
+        )})}
         {tab === 2 && (
           <p>
             {L("เดือนที่ดีที่สุด|Best month")} ·{" "}
@@ -2157,10 +2201,10 @@ function isValid(x) {
             (!a.title || typeof a.title === "string"),
         ),
     ) &&
-    [7, 8].includes(x.goals.length) &&
+    x.goals.length >= 7 &&
     x.goals.every((g, j) => g.cat === j) &&
     [...x.tasks, ...x.milestones].every(
-      (t) => Number.isInteger(t.cat) && names[t.cat] && days.includes(t.date),
+      (t) => Number.isInteger(t.cat) && x.goals[t.cat] && !x.goals[t.cat].deleted && days.includes(t.date),
     ) &&
     x.records.every(
       (r) => days.includes(r.date) && Object.hasOwn(kinds, r.kind),
@@ -2183,42 +2227,35 @@ async function restore(e) {
         ),
       )
     )
-      save(expandDailyPlan(x));
+      { page=0; filter=-1; save(expandDailyPlan(x)); }
   } catch {
     alert(L("ไฟล์ไม่ถูกต้อง|Invalid backup"));
   }
   e.target.value = "";
 }
+function sampleData() {
+  const x = initial();
+  x.tasks.forEach((t,n) => { if (t.date < days[165] && n % 5 !== 0) t.status = "done"; });
+  x.milestones.forEach((m,n) => { m.done = m.date < days[165] && n % 3 !== 0; });
+  const add = (kind,date,fields) => x.records.push({id:uid(),kind,date,...fields});
+  [1800,2350,3000,2100,2750,3000].forEach((saved,m)=>add("money",days[mr(m)[0]],{saved,income:12000,expenses:12000-saved}));
+  add("semester","2027-01-01",{title:"Creative workshop series",end:"2027-06-30"});
+  add("course","2027-02-20",{title:"Visual storytelling",credit:2,grade:3.2});
+  add("course","2027-04-12",{title:"Design fundamentals",credit:2,grade:3.0});
+  add("exam","2027-03-15",{group:0,result:"pass",certified:true,note:"Prototype brief approved"});
+  for(let j=0;j<80;j+=4) add("language",days[j],{group:(j/4)%2,minutes:30,skill:0,note:"Sample communication practice"});
+  for(let j=0;j<165;j+=3) add("health",days[j],{reached:true,minutes:25,movement:"Walk in the park",energy:4,sleep:8});
+  add("trip","2027-03-20",{title:"Botanical garden",group:0,visited:true});
+  for(let j=0;j<160;j+=5) add("physics",days[j],{minutes:30,title:"Creative workshop practice",topic:0});
+  add("book","2027-02-11",{title:"The Imaginary Garden",author:"Demo Author",bookStatus:"finished"});
+  add("book","2027-04-21",{title:"A Little Book of Color",author:"Demo Author",bookStatus:"finished"});
+  add("journal","2027-06-14",{title:"A small creative win",note:"Finished a sketch and took a walk outdoors."});
+  for(let j=0;j<=165;j++) x.habits.forEach((h,n)=>x.log[h.id+"-"+j]=(j+n)%6?1:2);
+  return x;
+}
 async function switchMode() {
-  if (saving) return;
-  let key = mode ? "life27" : "life27-demo-public-v2",
-    x = await get(key);
-  if (!x) {
-    x = mode
-      ? fromOld(JSON.parse(localStorage.getItem("vision27-false")))
-      : initial();
-    if (!mode) {
-      x.tasks.forEach((t, n) => {
-        if (t.date <= days[165] && n % 4) t.status = "done";
-      });
-      x.milestones.forEach((m, n) => (m.done = n < 30));
-      x.records = Array.from({ length: 6 }, (_, m) => ({
-        kind: "money",
-        date: days[mr(m)[0]],
-        id: uid(),
-        saved: [1800, 2350, 3000, 2100, 2750, 3000][m],
-      }));
-      for (let j = 0; j <= 165; j++)
-        x.habits.forEach(
-          (h, n) => (x.log[h.id + "-" + j] = (j + n) % 6 ? 1 : 2),
-        );
-    }
-  }
-  mode = !mode;
-  s = expandDailyPlan(x);
-  i = mode ? 165 : index();
-  go(0);
-  save(s);
+  if (saving || !confirm(L("เริ่มข้อมูลตัวอย่างใหม่หรือไม่|Reset this demo to its fictional sample data?"))) return;
+  pop = ""; i = 165; go(0); save(sampleData());
 }
 function SettingsPage() {
   return (
@@ -2228,7 +2265,7 @@ function SettingsPage() {
           {L("ชื่อเล่น|Preferred name")} · {s.prefs.title || "+"}
         </button>
         <button className="soft" disabled={saving} onClick={switchMode}>
-          {L(mode ? "กลับข้อมูลจริง|Exit demo" : "เปิดข้อมูลตัวอย่าง|Open demo")}
+          {L("รีเซ็ตข้อมูลตัวอย่าง|Reset demo")}
         </button>
       </Box>
       <Box title="สำรองและกู้คืน|Backup & restore">
@@ -2286,10 +2323,10 @@ function MonthPicker() {
 function ReadingHub() {
   const g = s.goals[7],
     completed = booksFinished(rows(s, "book", i)),
-    all = s.records.filter((r) => r.kind === "book"),
-    today = s.tasks.filter((t) => t.cat === 7 && t.date === days[i]),
+    all = visibleRecords(s).filter((r) => r.kind === "book"),
+    today = visibleTasks(s).filter((t) => t.cat === 7 && t.date === days[i]),
     readDays = new Set(
-      s.tasks
+      visibleTasks(s)
         .filter((t) => t.cat === 7 && t.date <= days[i] && t.status === "done")
         .map((t) => t.date),
     ).size;
@@ -2401,7 +2438,7 @@ function ReadingHub() {
       <div className="two">
         <Box title="วันนี้ · อ่านแบบไม่ใช้จอ|Today · Screen-free reading">
           <TaskList list={today} />
-          {s.habits.some((h) => h.id === "screen-free" && !h.archive) && (
+          {visibleHabits(s).some((h) => h.id === "screen-free" && !h.archive) && (
             <div className="task">
               <span className="grow">{L("พักหน้าจอ|Screen-free break")}</span>
               <select
@@ -2430,7 +2467,7 @@ function ReadingHub() {
           )}
         </Box>
         <Box title="หมุดหมายการอ่าน|Reading milestones">
-          <Milestones list={s.milestones.filter((t) => t.cat === 7)} />
+          <Milestones list={visibleMilestones(s).filter((t) => t.cat === 7)} />
         </Box>
       </div>
       <Chart
@@ -2466,13 +2503,14 @@ function Body() {
   if (page === 3)
     return (
       <>
+        <GoalManager />
         <GoalCards />
         <h2>{L("แผนรายไตรมาส|Quarterly roadmap")}</h2>
         <Tabs items={phases.map((p, j) => "Q" + (j + 1) + " · " + L(p))} />
         <div className="year">
           {[0, 1, 2].map((n) => (
             <Box key={n} title={mname(tab * 3 + n, true)}>
-              <Milestones list={s.milestones.filter(within(mr(tab * 3 + n)))} />
+              <Milestones list={visibleMilestones(s).filter(within(mr(tab * 3 + n)))} />
             </Box>
           ))}
         </div>
@@ -2496,7 +2534,7 @@ function Body() {
                 <Records
                   k="journal"
                   add={false}
-                  list={s.records.filter(
+                  list={visibleRecords(s).filter(
                     (r) => r.kind === "journal" && r.date === days[j],
                   )}
                 />
@@ -2510,6 +2548,7 @@ function Body() {
     );
   if (page === 13) return <Reports />;
   if (page === 15) return <ReadingHub />;
+  if (page >= 108) return <CustomHub cat={pageGoal(page)} />;
   return <SettingsPage />;
 }
 function SearchResults({ query }) {
@@ -2518,13 +2557,13 @@ function SearchResults({ query }) {
       String(x || "")
         .toLowerCase()
         .includes(q);
-  let links = pages
-    .map((title, n) => ({ title: L(title), n }))
+  let links = navPages()
+    .map(n => ({ title: L(pageTitle(n)), n }))
     .filter((x) => !q || hit(x.title))
     .slice(0, 6);
   let tasks = q
-    ? s.tasks
-        .filter((t) => [t.title, t.prefix, names[t.cat], t.date].some(hit))
+    ? visibleTasks(s)
+        .filter((t) => [t.title, t.prefix, goalTitle(t.cat), t.date].some(hit))
         .sort(
           (a, b) =>
             Math.abs(days.indexOf(a.date) - i) -
@@ -2533,7 +2572,7 @@ function SearchResults({ query }) {
         .slice(0, 15)
     : [];
   let records = q
-    ? s.records
+    ? visibleRecords(s)
         .filter((r) => [r.title, r.note, kinds[r.kind], r.date].some(hit))
         .slice(0, 8)
     : [];
@@ -2541,7 +2580,7 @@ function SearchResults({ query }) {
     <div className="searchresults">
       {links.map((r) => (
         <button key={r.n} onClick={() => go(r.n)}>
-          {React.createElement(icons[r.n])}
+          {React.createElement(pageIcon(r.n))}
           {r.title}
           <ArrowRight />
         </button>
@@ -2558,7 +2597,7 @@ function SearchResults({ query }) {
           <span>
             {label(t)}
             <small>
-              {fmt(days.indexOf(t.date))} · {L(names[t.cat])}
+              {fmt(days.indexOf(t.date))} · {L(goalTitle(t.cat))}
             </small>
           </span>
         </button>
@@ -2578,7 +2617,7 @@ function Notifications() {
     (t) => !["done", "rest"].includes(t.status),
   ).length;
   const upcoming = [
-    ...s.records
+    ...visibleRecords(s)
       .filter((r) => r.due >= days[i] && !r.done)
       .map((r) => ({
         date: r.due,
@@ -2586,7 +2625,7 @@ function Notifications() {
         kind: r.kind,
         r,
       })),
-    ...s.milestones
+    ...visibleMilestones(s)
       .filter((r) => r.date >= days[i] && !r.done)
       .map((r) => ({ date: r.date, title: label(r), kind: "milestone", r })),
   ]
@@ -2675,33 +2714,13 @@ function App() {
           </span>
         </button>
         <nav>
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 11, 12, 13, 14].map((n) => {
-            let x = pages[n];
-            let I = icons[n];
-            return (
-              <React.Fragment key={n}>
-                {[0, 4, 11].includes(n) && (
-                  <div className="navlabel">
-                    {L(
-                      {
-                        0: "พื้นที่ของฉัน|Workspace",
-                        4: "ด้านต่าง ๆ ของชีวิต|Life areas",
-                        11: "การทบทวน|Reflection",
-                      }[n],
-                    )}
-                  </div>
-                )}
-                <button
-                  title={L(x)}
-                  className={page === n ? "active" : ""}
-                  onClick={() => go(n)}
-                >
-                  <I />
-                  <span>{L(x)}</span>
-                </button>
-              </React.Fragment>
-            );
-          })}
+          {[["พื้นที่ของฉัน|Workspace",[0,1,2,3]],["ด้านต่าง ๆ ของชีวิต|Life areas",activeGoals(s).map(g=>goalPage(g.cat))],["การทบทวน|Reflection",[11,12,13,14]]].map(([heading,items],idx)=>(
+            <React.Fragment key={heading}>
+              <div className="navlabel">{L(heading)}</div>
+              {items.map(n=>{const I=pageIcon(n), title=pageTitle(n);return <button key={n} title={L(title)} className={page===n?"active":""} onClick={()=>go(n)}><I/><span>{L(title)}</span></button>})}
+              {idx===1 && <button title={L("เพิ่มเป้าหมาย|Add goal")} onClick={newGoal}><Plus/><span>{L("เพิ่มเป้าหมาย|Add goal")}</span></button>}
+            </React.Fragment>
+          ))}
         </nav>
         <div className="local">
           <CloudOff />
@@ -2721,7 +2740,7 @@ function App() {
             >
               <PanelLeft />
             </button>
-            <h2>{L(pages[page])}</h2>
+            <h2>{L(pageTitle(page))}</h2>
           </div>
           <div className="tools">
             <button className="searchbtn" onClick={() => togglePop("search")}>
@@ -2754,7 +2773,7 @@ function App() {
               onClick={() => {
                 en = !en;
                 refresh();
-                localStorage.setItem("vision27-language", en ? "en" : "th");
+                localStorage.setItem("life-os-site-demo-language", en ? "en" : "th");
               }}
             >
               {en ? "TH" : "EN"}
@@ -2764,7 +2783,7 @@ function App() {
               onClick={() => {
                 dark = !dark;
                 refresh();
-                localStorage.setItem("life-dark", dark ? "1" : "0");
+                localStorage.setItem("life-os-site-demo-dark", dark ? "1" : "0");
               }}
             >
               {dark ? <Sun /> : <Moon />}
@@ -2775,7 +2794,7 @@ function App() {
               onClick={() => togglePop("notifications")}
             >
               <Bell />
-              {s.records.some((r) => r.due >= days[i] && !r.done) && <i />}
+              {visibleRecords(s).some((r) => r.due >= days[i] && !r.done) && <i />}
             </button>
             <button
               className="avatar"
@@ -2852,14 +2871,12 @@ function App() {
               }}
             >
               <Sparkles />
-              {L(mode ? "ออกจากตัวอย่าง|Exit demo" : "เปิดตัวอย่าง|Open demo")}
+              {L("รีเซ็ตข้อมูลตัวอย่าง|Reset demo")}
             </button>
           </div>
         )}
         {mode && (
-          <button className="soft" onClick={switchMode}>
-            {L("โหมดตัวอย่าง · กลับข้อมูลจริง|Demo · Exit demo")}
-          </button>
+          <div className="soft" role="status">{L("โหมดตัวอย่าง · ข้อมูลสมมติทั้งหมด|DEMO · All sample data is fictional")}</div>
         )}
         {error && <button onClick={() => go(14)}>{L(error)}</button>}
         {i !== (mode ? 165 : index()) && (
@@ -2887,7 +2904,7 @@ function App() {
 async function boot() {
   try {
     s = await get(db());
-    if (!s) s = fromOld(JSON.parse(localStorage.getItem("vision27-false")));
+    if (!s) { s = sampleData(); await set(db(),s); }
     const expanded = expandDailyPlan(s);
     if (expanded !== s) {
       s = expanded;
@@ -2895,8 +2912,9 @@ async function boot() {
     }
   } catch {
     error = "เปิดฐานข้อมูลไม่ได้ โปรดตรวจการจัดเก็บ|Storage unavailable";
-    s = s || initial();
+    s = s || sampleData();
   }
   createRoot(document.getElementById("root")).render(<App />);
 }
 boot();
+

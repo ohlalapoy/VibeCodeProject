@@ -2370,3 +2370,16 @@ body.dark .book-card {
     box-shadow: none;
   }
 }
+
+
+/* Dynamic life area management */
+.goal-management {display:grid;gap:8px}
+.goal-management-row {display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.goal-management-row>.grow {min-width:120px;text-align:left;flex:1}
+.goal-actions {display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.goal-actions button {font-size:.82rem;padding:6px 10px;min-height:34px}
+.goal-actions button:disabled {opacity:.35;cursor:not-allowed}
+.danger-text {color:#b64c60!important}
+.archived-goals {margin-top:16px;padding-top:8px}
+.archived-goals summary {cursor:pointer;font-weight:600;padding:8px 0}
+@media(max-width:680px){.goal-actions{width:100%;padding-left:0}.goal-management-row>.grow{flex:1}}
