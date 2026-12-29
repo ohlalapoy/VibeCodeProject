@@ -13,9 +13,17 @@ A local-first React app for goals, habits, projects, budgets, and reflection.
 </div>
 
 **DEMO Application**
+Dashboard to summarize your goals
 ![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/Dashboard.jpg)
+
+You can Track small tasks for each goals
 ![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/Habit_Track_calendar.jpg)
 
+Track your progress, what have you done so far !! :)
+![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/goal_tracks.jpg)
+
+Customize your goal at anytime 
+![Illustrative LIFE OS demo dashboard — all goals and sample records are fictional](docs/customize_goal.jpg)
 
 
 ## ✨ About
